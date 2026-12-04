@@ -26,7 +26,7 @@ Harmony also imports `.spz`, `.sog`, `.splat`, `.ksplat` and `.npz` files. The s
 ## 1. Install the plugin
 
 1. Close the Unreal editor.
-2. Download the release zip for your engine version, for example `Harmony-0.0.1-UE5.9.zip`, from the [Releases page](https://github.com/restlesspixels/Harmony/releases).
+2. Download the release zip for your engine version, for example `Harmony-0.0.2-UE5.9.zip`, from the [Releases page](https://github.com/restlesspixels/Harmony/releases).
 3. Extract it into `<YourProject>/Plugins/`. The zip contains a `Harmony` folder, so the plugin ends up at `<YourProject>/Plugins/Harmony/`. Create the `Plugins` folder if your project doesn't have one.
 4. Open your project.
 

@@ -57,7 +57,7 @@ There is no compile step. Close the editor first, then use either method.
 
 **From a release zip**
 
-1. Download the zip for your engine version from [Releases](https://github.com/restlesspixels/Harmony/releases), for example `Harmony-0.0.1-UE5.9.zip`.
+1. Download the zip for your engine version from [Releases](https://github.com/restlesspixels/Harmony/releases), for example `Harmony-0.0.2-UE5.9.zip`.
 2. Extract it into `<YourProject>/Plugins/`. The zip contains a `Harmony` folder, so the plugin ends up at `<YourProject>/Plugins/Harmony/`.
 3. Open your project.
 
@@ -143,7 +143,7 @@ The demo includes Gaussian splat assets that are not part of this repository.
 ## Versions and releases
 
 - There is one branch per engine version, for example `ue5.9`. `main` follows the newest supported engine.
-- Each release is a tagged [GitHub Release](https://github.com/restlesspixels/Harmony/releases) with a zip named for the plugin and engine version, such as `Harmony-0.0.1-UE5.9.zip`.
-- The current release is **0.0.1 for Unreal Engine 5.9.0**. Binaries only load in the exact engine version they were built for.
+- Each release is a tagged [GitHub Release](https://github.com/restlesspixels/Harmony/releases) with a zip named for the plugin and engine version, such as `Harmony-0.0.2-UE5.9.zip`.
+- The current release is **0.0.2 for Unreal Engine 5.9.0**. Binaries only load in the exact engine version they were built for.
 
-Harmony is made by Spacemonster Interactive. It is closed source and distributed as precompiled binaries.
+Harmony is made by [Restless Pixels](https://restlesspixels.com/harmony/). It is closed source and distributed as precompiled binaries.

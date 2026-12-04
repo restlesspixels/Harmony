@@ -41,7 +41,7 @@ struct FHarmonySunState
 };
 
 /**
- * Phase 13: lights the level with the lighting probe of the owner's Harmony asset (UHarmonyDataAsset::LightingProbe, and
+ * Lights the level with the lighting probe of the owner's Harmony asset (UHarmonyDataAsset::LightingProbe, and
  * the one of the active variant option when it has its own), through a sky light it creates at run time. The splats are
  * already lit; this is for what is put into the environment: a vehicle gets the lighting the scene was captured in.
  *
@@ -50,7 +50,7 @@ struct FHarmonySunState
  * renderer mixes a sky light's two cubemaps, and changed over at the middle of the fade under Lumen, which does not
  * (Lumen's accumulation over the next frames softens it). An option without a probe of its own keeps the asset's.
  */
-UCLASS(ClassGroup=(Harmony), meta=(BlueprintSpawnableComponent))
+UCLASS(ClassGroup=(Harmony), meta=(BlueprintSpawnableComponent, ToolTip="Lights your Unreal objects with the light recorded in a baked splat: a sky light from its lighting probe, the captured sun, and the capture's exposure."))
 class HARMONY_API UHarmonyLightingComponent : public UActorComponent
 {
     GENERATED_BODY()
@@ -62,7 +62,7 @@ public:
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Lighting")
     EHarmonyLightScene LightScene = EHarmonyLightScene::Auto;
 
-    /** Phase 14: whether a directional light made from the probe's stored sun lights the level too (the sky light holds
+    /** Whether a directional light made from the probe's stored sun lights the level too (the sky light holds
         the sky and the surroundings, not the sun). Auto: unless the level has a directional light of its own, or the
         capture found the stand out of the sun (indoors, in shade). */
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Lighting")
@@ -76,7 +76,7 @@ public:
     EHarmonyLightScene Exposure = EHarmonyLightScene::Auto;
 
     /** Scales the probe's light (1: the captured scene's own brightness). */
-    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Lighting", meta=(ClampMin="0.0", UIMax="4.0"))
+    UPROPERTY(EditAnywhere, Interp, BlueprintReadWrite, Category="Lighting", meta=(ClampMin="0.0", UIMax="4.0"))
     float IntensityScale = 1.0f;
 
     /** The probe in use (the asset's, or the active variant option's): empty when the asset has none. */
@@ -115,7 +115,7 @@ public:
     /** The probe's sun as it is shown now. False: the asset has no probe. */
     bool GetSunState(FHarmonySunState& Out) const;
 
-    /** Phase 16: the probe(s) the splats show now, as the splats' fade mixes them: From alone at Fraction 0, To alone at 1
+    /** The probe(s) the splats show now, as the splats' fade mixes them: From alone at Fraction 0, To alone at 1
         (To null: From alone); texel x scale = scene radiance. Without a sky light of its own (the level has one, Light
         Scene Off): the target probe alone. False: the asset has no probe. */
     bool GetProbeBlend(UTextureCube*& OutFrom, float& OutFromScale, UTextureCube*& OutTo, float& OutToScale, float& OutFraction) const;

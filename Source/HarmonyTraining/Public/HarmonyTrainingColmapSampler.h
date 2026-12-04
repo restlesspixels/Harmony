@@ -7,7 +7,7 @@
 /**
  * The COLMAP points3D sampler of RotorSplatRenderTools' payload generator (ColmapRenderPayloadGenerator.cpp,
  * GeneratePayloadFromCameraProvider and helpers), ported line by line under new names so Harmony's MRQ capture builds the
- * same initial point cloud without depending on Rotor (notes/impl_p4_sampler.md). CPU only, no editor dependency.
+ * same initial point cloud without depending on Rotor. CPU only, no editor dependency.
  *
  * Identity contract: for the same frames (same order, poses, intrinsics), the same 8-bit sRGB colour and the same R32F depth
  * replays, FColmapPointSampler emits the same points (count, order, double XYZ, RGB, tracks) and the same POINTS2D as Rotor,

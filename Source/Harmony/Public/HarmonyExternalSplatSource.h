@@ -33,7 +33,7 @@ struct FHarmonyExternalExpandedBuffers
 };
 
 /**
- * Zero-copy external splat source (HarmonyTraining Phase 4 / P3 live preview, CONTRACT_P4.md section 3).
+ * Zero-copy external splat source.
  *
  * A transient Expanded placeholder asset (NumRows rows, opacity 0, UnitScale 100) shown by a UHarmonyComponent reserves
  * the rows: Harmony uploads it once and sizes its instance, sort and preprocess buffers from it as usual. While the

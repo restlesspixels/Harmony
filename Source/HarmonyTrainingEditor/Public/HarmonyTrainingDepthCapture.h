@@ -12,7 +12,7 @@ class UTextureRenderTarget2D;
 class UWorld;
 
 /**
- * Phase 4 P2 pose-replay depth collector (CONTRACT_P4.md section 3, CPP-DEPTH).
+ * Phase 4 P2 pose-replay depth collector.
  * Replays COLMAP poses with a transient ASceneCapture2D (SCS_SceneDepth into an RTF_R32f target, full resolution, no
  * post-processing / TAA / motion blur: planar view Z in cm, one unjittered sample), the same scheme as Rotor's
  * UColmapRenderMoviePipelineOutput::EnsureDepthCapture / ReplayDepthCapture (ColmapRenderMoviePipelineOutput.cpp:172-336),

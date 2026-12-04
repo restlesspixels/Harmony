@@ -49,7 +49,10 @@ struct FHarmonyDepthOffsetSettings;
 	DECLARE_FUNCTION(execClearVariants); \
 	DECLARE_FUNCTION(execIsVariantTransitionActive); \
 	DECLARE_FUNCTION(execSetVariantWithDuration); \
-	DECLARE_FUNCTION(execSetVariant);
+	DECLARE_FUNCTION(execSetSequencerVariant); \
+	DECLARE_FUNCTION(execSetVariant); \
+	DECLARE_FUNCTION(execSetSplatScale); \
+	DECLARE_FUNCTION(execSetOpacityScale);
 
 
 struct Z_Construct_UClass_UHarmonyComponent_Statics;

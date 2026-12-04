@@ -8,7 +8,7 @@
 #include "HarmonyTrainingEditorDepthLibrary.generated.h"
 
 /**
- * Python / Blueprint entry of the Phase 4 P2 depth-seeded init (CONTRACT_P4.md section 3), used headless by
+ * Python / Blueprint entry of the depth-seeded init, used headless by
  * Scripts/EnvGen/splat_depth_init.py (SplatDepthInit.ps1, UnrealEditor-Cmd -run=pythonscript -AllowCommandletRendering).
  * Python: unreal.HarmonyTrainingEditorDepthLibrary.build_depth_seed_init(map_path, sparse_dir, images_dir, out_state_dir, options_json)
  */

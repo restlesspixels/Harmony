@@ -7,7 +7,7 @@
 #include "HarmonyTrainingTypes.h"
 
 /**
- * Phase 4 P2: depth-seeded init (CONTRACT_P4.md section 3, notes/phase4_depth.md sections 2-4 and 7, phase4_critic.md).
+ * Phase 4 P2: depth-seeded init.
  * CPU only, no world, any thread. The world side (pose replay with a SceneCapture2D, SCS_SceneDepth R32F) lives in
  * HarmonyTrainingEditor (HarmonyTrainingDepthCapture.h); the Phase 4 MRQ output streams its views into the same
  * FDepthSeedAccumulator, so there is one seeding algorithm.
@@ -16,7 +16,7 @@
  * planar view-space Z in cm (not the ray length), row 0 = top. Pixel (i, j) covers [i, i+1) x [j, j+1) and has its
  * centre at (i + 0.5, j + 0.5); the trainer's HTProjectForward gives PixelXy = (U - 0.5, V - 0.5) in this convention.
  *
- * Not implemented in Phase 4 (CONTRACT_P4 section 3 decisions): glass-surface seeds (behind-glass only, which is what an
+ * Not implemented in Phase 4: glass-surface seeds (behind-glass only, which is what an
  * opaque depth pass sees), the sky shell, median colour and normal-oriented splats. FHarmonyTrainingSeedPoints::Class is
  * kept (always 0 = surface) so those can be added without an API change.
  */

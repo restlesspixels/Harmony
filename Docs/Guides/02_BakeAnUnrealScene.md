@@ -1,6 +1,6 @@
 # Bake an Unreal scene
 
-This guide bakes an Unreal level into a Gaussian splat, start to finish. The example is a vehicle showroom: a lit interior about 16 m square, with a car in the middle that we want to keep as a real mesh. The same steps work for any scene.
+This guide bakes an Unreal level into a Gaussian splat, start to finish. The example is a showroom: a lit interior about 16 m square, with a display piece in the middle that we want to keep as real Unreal geometry. The same steps work for any scene.
 
 You will place a Harmony Capture Rig, choose where the cameras go, press one button, and end up with a Harmony Data Asset you can place in any level.
 
@@ -29,7 +29,7 @@ Unsaved edits to a saved level are fine. The capture renders the level as it is 
 
 1. Open the **Place Actors** panel and search for **Harmony Capture Rig**.
 2. Drag it into the level.
-3. Move it to the middle of the area you care about, on the floor. In the showroom that is where the car stands.
+3. Move it to the middle of the area you care about, on the floor. In the showroom that is the display area in the middle.
 
 The rig's position matters for more than the cameras. It is also the point where Harmony records the scene's lighting, and the centre of the ground area that will later catch shadows and reflections. Put it where you expect to place meshes afterwards.
 
@@ -97,19 +97,26 @@ If something is wrong, adjust the box or add an exclude box and scrub again. The
 
 ![Scrubbing Shot Index while piloting the rig camera, showing one capture view of the showroom](../Images/baking/rig-details-camera-shot.png)
 
-## 7. Exclude the hero prop
+## 7. Leave out the content you keep as Unreal geometry
 
-The car is going to be a real, lit mesh at runtime, so it should not be baked into the splat. Tag it and Harmony leaves it out.
+Some content should stay real Unreal geometry at runtime: the piece on display, anything that will be swapped or configured, anything that moves. Keep it out of the splat. How depends on whether its shadows and reflections should be baked too.
 
-1. Select the car actor.
+**Content you will put back as live geometry: hide it for the capture.** This is the usual case. The splat gets a clean floor where the content stood, and Harmony draws the content's shadow and floor reflection live once it is back (step 13). If the content stayed in the render instead, its shadow and reflection would be baked into the floor and would no longer match once the content changes or moves.
+
+1. Select the actor.
+2. In its **Details** panel, turn on **Actor Hidden In Game** under **Rendering**.
+
+The capture renders a Play In Editor copy of the level, so the actor is left out of every view and out of the recorded lighting, while it stays visible in the editor viewport. Turn the setting off again after the bake.
+
+**Things that move during the capture: exclude them.** Exclusion keeps the actor in the render but masks it out of every training image, so movement does not smear into the splat, and removes any splats that form inside its bounds. Its shadows and reflections stay in the scene and are baked into the splat.
+
+1. Select the actor.
 2. In its **Details** panel, find **Tags** under **Actor** (it is in the advanced section).
 3. Add a tag named `HarmonyExclude`.
 
-Excluded actors are masked out of every training image, and any splats that form inside their bounds are removed. They are also hidden when the lighting is recorded, so the car does not appear in its own reflections.
+You can list actors directly instead: add them to **Excluded Actors** in the rig's **Training** category. The tag name itself is set by **Exclude Actor Tag** in the same category. See [Exclusions](../Baking/02_CaptureRig.md#exclusions).
 
-You can list actors directly instead: add them to **Excluded Actors** in the rig's **Training** category. The tag name itself is set by **Exclude Actor Tag** in the same category.
-
-Exclude anything that will move, animate or be swapped at runtime. Leave everything else in.
+Leave everything else in.
 
 ## 8. Set the exposure
 
@@ -187,7 +194,7 @@ The capture doesn't place the splat for you. It is easiest to judge in a clean l
 3. Set its location to 0, 0, 0 and its rotation to 0, 0, 0.
 4. Set **Splat Data Asset** to the new asset, for example `SPL_Showroom`.
 
-A baked splat is stored in the world space of the level it came from. With the actor at the origin and unrotated, everything is exactly where it was in the original level. That makes it simple to copy the car across at the same transform.
+A baked splat is stored in the world space of the level it came from. With the actor at the origin and unrotated, everything is exactly where it was in the original level. That makes it simple to copy your Unreal geometry across at the same transform.
 
 ## 13. Check the Harmony Lighting component
 
@@ -202,9 +209,9 @@ The Harmony Actor has a **Harmony Lighting** component. It reads the lighting re
 | "the level has its own sky light (set Light Scene to Always to take over)" | Your level already has a sky light, so Harmony stepped back. Remove the sky light, or set **Light Scene** to **Always**. |
 | "the asset has no lighting probe" | The asset was baked without lighting capture, or it is an imported splat. |
 
-Now add the car. Copy it from the original level and paste it at the same transform. It should sit in the showroom lit the same way as its surroundings.
+Now add back the content you kept as Unreal geometry in step 7. Copy it from the original level and paste it at the same transform, and turn **Actor Hidden In Game** off if you copied it while it was still hidden. It should sit in the scene lit the same way as its surroundings.
 
-To have it cast a shadow and reflect in the floor, add the tag `HarmonyShadowCaster` to the car actor. The Harmony Actor's Shadow Catcher component picks up tagged actors and draws their shadows onto the splat. See [Lighting and shadows](../Rendering/10_LightingAndShadows.md).
+To have it cast a shadow and reflect in the floor, add the tag `HarmonyShadowCaster` to the actor. The Harmony Actor's Shadow Catcher component picks up tagged actors and draws their shadows and reflections onto the splat. See [Lighting and shadows](../Rendering/10_LightingAndShadows.md).
 
 ![The Harmony Lighting component's Details panel, with Lighting Status reporting that it is lighting the level](../Images/rendering/lighting-component-details.png)
 
@@ -216,13 +223,13 @@ Rendering is the slow part, and you don't need to repeat it to change training s
 2. Change **Training Steps**, for example from 30,000 to the full 100,000.
 3. Press **Retrain From Last Capture**.
 
-Harmony loads the newest capture of this level from the cache, which takes about a minute, and trains again into the same **Output Asset**. Nothing is rendered.
+Harmony loads this rig's newest capture of this level from the cache, which takes about a minute, and trains again into the same **Output Asset**. Nothing is rendered.
 
 Good to know:
 
 - Retraining replaces the splats in the asset. Any variants baked into it are removed and need to be baked again.
 - The lighting probe, shadow and floor reflection data are imported again from the same cache, so the asset keeps its lighting without a fresh capture.
-- The cache keeps the three most recent captures by default and deletes older ones. Change **Max Cached Datasets** under **Edit > Project Settings > Plugins > Harmony Training** if you need more. See [Dataset cache](../Baking/04_DatasetCache.md).
+- The cache always keeps the rig's newest capture, the one this button uses. Older, superseded captures beyond three are deleted by default. Change **Max Cached Datasets** under **Edit > Project Settings > Plugins > Harmony Training** if you need more. See [Dataset cache](../Baking/04_DatasetCache.md#pruning).
 
 ## Optional: build a fallback mesh
 
@@ -245,6 +252,7 @@ Harmony does not switch to a fallback mesh by itself yet. You place it yourself.
 | "stop Play In Editor first" | A Play In Editor session is running. |
 | The first few shots are darker than the rest | Lumen had not settled when the render began. This shows up in bright Lumen interiors. |
 | Moving things look smeared | The scene is not frozen during capture. Wind, particles and animation keep moving. Turn them off or exclude those actors. |
+| A dark patch on the floor where your Unreal geometry stands | The geometry was in the render, so its shadow was baked. Hide it for the capture instead of excluding it (step 7), then retake the capture. |
 | Glass or sky looks wrong | See the capture radius notes in [Capture rig](../Baking/02_CaptureRig.md). |
 | Fine ground texture looks soft | Training runs at half the render resolution. Raise **Resolution** if you have the memory and time for it. |
 | The splat is not where the level was | The Harmony Actor is not at the origin, or it is rotated or scaled. |

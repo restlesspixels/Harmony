@@ -24,7 +24,7 @@ enum class EHarmonyShadowGround : uint8
 };
 
 /**
- * Phase 14: the splats catch the shadows of what is put into the environment (a vehicle). The splats are an image: no
+ * The splats catch the shadows of what is put into the environment (a vehicle). The splats are an image: no
  * engine light can darken them. Harmony draws the shadow itself, in a pass right after the splats are composed into the
  * scene, from two small depth captures of the caster actors: one along the sun (the sun's shadow) and one from below
  * (how much of the sky the caster hides from the ground under and around it: the contact shadow, sharp at the tyres and
@@ -37,14 +37,14 @@ enum class EHarmonyShadowGround : uint8
  *
  * No casters, the component off, or no Harmony asset: no captures, no textures, no pass.
  *
- * Phase 16 (Catch Reflections): on a shiny floor the casters are also reflected in it, as strongly and as sharply as the
+ * Catch Reflections: on a shiny floor the casters are also reflected in it, as strongly and as sharply as the
  * floor's material allows (the asset's reflection proxy: roughness, specular and metallic around the stand, baked at
  * capture with the rig's Floor Reflection). For each view the casters are rendered mirrored about the floor's plane (a
  * scene capture of the casters alone); the pass blurs that by the roughness, weights it by the specular x Fresnel and adds
  * it where the floor is, and dims the floor's own baked reflection (the lighting probe in the mirror direction) where the
  * casters' reflection covers it. An asset without a reflection proxy: nothing (no capture, no pass).
  */
-UCLASS(ClassGroup=(Harmony), meta=(BlueprintSpawnableComponent))
+UCLASS(ClassGroup=(Harmony), meta=(BlueprintSpawnableComponent, ToolTip="Draws the shadows and floor reflections of chosen actors (the Casters, or actors with the Caster Tag) onto the splat."))
 class HARMONY_API UHarmonyShadowCatcherComponent : public UActorComponent
 {
     GENERATED_BODY()
@@ -74,7 +74,7 @@ public:
     float PlaneHeight = 0.0f;
 
     /** Strength of the contact shadow (the sky the caster hides). 0: none. */
-    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Shadow Catcher", meta=(ClampMin="0.0", ClampMax="1.0"))
+    UPROPERTY(EditAnywhere, Interp, BlueprintReadWrite, Category="Shadow Catcher", meta=(ClampMin="0.0", ClampMax="1.0"))
     float ContactStrength = 1.0f;
 
     /** How far the contact shadow spreads for the height of what casts it (1: a 45 degree cone). */
@@ -82,7 +82,7 @@ public:
     float ContactSpread = 1.5f;
 
     /** Strength of the sun's shadow. 0: none. It also needs a lighting probe that says the sun reaches the stand. */
-    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Shadow Catcher", meta=(ClampMin="0.0", ClampMax="1.0"))
+    UPROPERTY(EditAnywhere, Interp, BlueprintReadWrite, Category="Shadow Catcher", meta=(ClampMin="0.0", ClampMax="1.0"))
     float SunStrength = 1.0f;
 
     /** Angular size of the sun (degrees): the softness of its shadow's edge away from the caster. */
@@ -97,21 +97,21 @@ public:
     UPROPERTY(VisibleAnywhere, Transient, BlueprintReadOnly, Category="Shadow Catcher")
     FString ShadowStatus;
 
-    /** Phase 16: reflect the casters in the floor where it is shiny. Needs an asset captured with a reflection proxy (the
+    /** Reflect the casters in the floor where it is shiny. Needs an asset captured with a reflection proxy (the
         capture rig's Floor Reflection: Auto bakes one only for a floor that shows a reflection). Off everywhere:
         r.Harmony.Reflections 0. */
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Reflections")
     bool bCatchReflections = true;
 
     /** Strength of the reflection (1: as much as the floor's material reflects). */
-    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Reflections", meta=(ClampMin="0.0", ClampMax="2.0"))
+    UPROPERTY(EditAnywhere, Interp, BlueprintReadWrite, Category="Reflections", meta=(ClampMin="0.0", ClampMax="2.0"))
     float ReflectionStrength = 1.0f;
 
     /** Resolution of the mirrored capture of the casters, against the view's. */
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Reflections", AdvancedDisplay, meta=(ClampMin="0.25", ClampMax="1.0"))
     float ReflectionResolutionScale = 0.5f;
 
-    /** Phase 16: a hidden floor under the casters that Lumen sees (it occludes and bounces light; nothing draws it): the
+    /** A hidden floor under the casters that Lumen sees (it occludes and bounces light; nothing draws it): the
         vehicle's underside and lower body are lit by a floor the vehicle shadows, as in the real scene, instead of the
         probe's bright, unshadowed floor. In the view and in the reflection's mirror. Placed at the asset's reflection
         proxy plane (else the shadow proxy's height at the stand, else Plane Height), in the captured floor colour. */
@@ -201,7 +201,7 @@ private:
     bool bPublished = false;
     void* PublishedScene = nullptr;
 
-    // Phase 16: the floor's material, and one mirrored capture of the casters per view that draws them (by view key)
+    // The floor's material, and one mirrored capture of the casters per view that draws them (by view key)
     UPROPERTY(Transient)
     TObjectPtr<UTexture2D> ReflectionMaterialTexture;
     TWeakObjectPtr<const class UHarmonyDataAsset> ReflectionMaterialAsset;

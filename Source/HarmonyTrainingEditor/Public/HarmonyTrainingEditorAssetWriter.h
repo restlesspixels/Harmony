@@ -7,10 +7,11 @@
 #include "Tasks/Task.h"
 
 struct FHarmonyRawData;
+struct FHarmonySplatProvenance;
 class UHarmonyDataAsset;
 
 /**
- * HarmonyTraining Phase 4, piece P1 (CONTRACT_P4.md section 2): trained splats -> Harmony asset.
+ * HarmonyTraining Phase 4, piece P1: trained splats -> Harmony asset.
  * WriteHarmonyAsset and CommitHarmonyAsset are game thread only (UObject creation, package save); the data half
  * (BuildHarmonyRawData) runs on any thread, which FHarmonyAssetWriteJob uses for a non-blocking save.
  */
@@ -58,15 +59,16 @@ namespace HarmonyTrainingEditor
 	 *   replaced). A read-only package file (not checked out) is an error, reported before anything is changed.
 	 * - The new data is built and compressed on a transient object first, so a failure leaves an existing asset untouched.
 	 * - SourceFilename is stored in FHarmonyRawData::SourceFilename (empty: "HarmonyTraining").
-	 * - bAntialiased (training option antialiased) sets UHarmonyDataAsset::bTrainedAntialiased.
+	 * - bAntialiased (training option antialiased) sets FHarmonyRawData::bAntialiased of the asset's SplatData.
+	 * - Provenance: what the splats were trained from (CommitHarmonyAsset).
 	 * Returns the saved asset, or nullptr with OutError set.
 	 */
 	HARMONYTRAININGEDITOR_API UHarmonyDataAsset* WriteHarmonyAsset(const FString& LongPackageName, const FHarmonyTrainingSplatsCPU& Splats,
 		bool bCompress, FString& OutError, const FString& SourceFilename = FString(), FHarmonyAssetWriteResult* OutResult = nullptr,
-		bool bAntialiased = false);
+		bool bAntialiased = false, const FHarmonySplatProvenance* Provenance = nullptr);
 
 	/**
-	 * Phase 9: the inverse of ConvertToHarmonyRawData, so refinement can start from a Harmony asset (shared through
+	 * The inverse of ConvertToHarmonyRawData, so refinement can start from a Harmony asset (shared through
 	 * source control) without any extra file. A compressed asset is decompressed on a transient copy (lossy: the
 	 * quantisation is what fine-tuning then trains away). Position = (P.X, -P.Z, -P.Y) / 100; covariance
 	 * F Sigma F / 100^2 (F the WebSplat <-> UE axis swap) -> eigen decomposition -> scale = sqrt(lambda), rotation =
@@ -83,21 +85,28 @@ namespace HarmonyTrainingEditor
 	HARMONYTRAININGEDITOR_API bool BuildHarmonyRawData(const FHarmonyTrainingSplatsCPU& Splats, bool bCompress, const FString& SourceFilename,
 		FHarmonyRawData& OutData, int32& OutNumDropped, FString& OutError);
 
-	/** WriteHarmonyAsset steps 1 and 5-7, game thread: resolve the target, move Data into it, save, release render resources. */
+	/**
+	 * WriteHarmonyAsset steps 1 and 5-7, game thread: resolve the target, move Data into it, save, release render resources.
+	 * Provenance (editor mode M1, design 4.4): the asset's training record, set in the same save as the splats
+	 * (UHarmonyDataAsset::SetTrainingProvenance, so the asset's lighting record is kept and Provenance->Lighting is
+	 * ignored). Null leaves the record empty, as OnSplatDataReplaced made it: "no training record".
+	 */
 	HARMONYTRAININGEDITOR_API UHarmonyDataAsset* CommitHarmonyAsset(const FString& LongPackageName, FHarmonyRawData&& Data, int32 NumDropped,
-		FString& OutError, FHarmonyAssetWriteResult* OutResult = nullptr);
+		FString& OutError, FHarmonyAssetWriteResult* OutResult = nullptr, const FHarmonySplatProvenance* Provenance = nullptr);
 
 	/**
 	 * WriteHarmonyAsset with the build on a worker (UE::Tasks). Start() checks the target on the game thread (same errors
 	 * as WriteHarmonyAsset, before any work) and launches the build; poll IsBuildDone() from a tick and call Commit() on the
 	 * game thread (it waits if the build is still running). The result equals WriteHarmonyAsset's bit for bit. The splats
 	 * are shared, not copied, and must not change until the build is done. Destroying the job waits for the worker.
+	 * Provenance is copied into the job and applied by Commit (CommitHarmonyAsset).
 	 */
 	class HARMONYTRAININGEDITOR_API FHarmonyAssetWriteJob
 	{
 	public:
 		static TSharedPtr<FHarmonyAssetWriteJob> Start(const FString& LongPackageName, const TSharedRef<const FHarmonyTrainingSplatsCPU>& Splats,
-			bool bCompress, const FString& SourceFilename, FString& OutError, bool bAntialiased = false);
+			bool bCompress, const FString& SourceFilename, FString& OutError, bool bAntialiased = false,
+			const FHarmonySplatProvenance* Provenance = nullptr);
 		~FHarmonyAssetWriteJob();
 
 		bool IsBuildDone() const;

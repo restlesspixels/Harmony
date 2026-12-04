@@ -8,8 +8,8 @@
 #include "HarmonyFallbackBuildSettings.generated.h"
 
 /**
- * What the capture rig's "Build Fallback Mesh From Last Capture" button builds (Project Settings, Plugins, Harmony
- * Fallback Mesh). Stored per user (Saved/Config), not in the project's Config folder.
+ * What the capture rig's "Build Fallback Mesh From Last Capture" button builds. Stored per user (Saved/Config), not in
+ * the project's Config folder; Set as Default writes them as the project's defaults.
  */
 UCLASS(config = EditorPerProjectUserSettings, meta = (DisplayName = "Harmony Fallback Mesh"))
 class HARMONYFALLBACKEDITOR_API UHarmonyFallbackBuildSettings : public UDeveloperSettings

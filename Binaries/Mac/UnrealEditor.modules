@@ -5,6 +5,7 @@
 		"Harmony": "libUnrealEditor-Harmony.dylib",
 		"HarmonyCapture": "libUnrealEditor-HarmonyCapture.dylib",
 		"HarmonyEditor": "libUnrealEditor-HarmonyEditor.dylib",
+		"HarmonyEditorMode": "libUnrealEditor-HarmonyEditorMode.dylib",
 		"HarmonyFallbackEditor": "libUnrealEditor-HarmonyFallbackEditor.dylib",
 		"HarmonyShaders": "libUnrealEditor-HarmonyShaders.dylib",
 		"HarmonyTraining": "libUnrealEditor-HarmonyTraining.dylib",

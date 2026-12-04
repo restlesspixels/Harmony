@@ -31,6 +31,12 @@ public:
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Camera Rotation")
     TArray<FRotator> ShotRotations;
 
+    /** The index, in the rig's IncludeBounds, of the include box this position was placed from (M4: per-box counts).
+        INDEX_NONE for a marker placed by a build before M4: the rig's per-box counts then read -1 until its cameras are
+        placed again. Saved; not part of the capture fingerprint (its poses group reads locations and rotations only). */
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Camera Locations")
+    int32 SourceVolume = INDEX_NONE;
+
     /** Total number of camera angles at this location: ShotRotations, else 2 + (pitch steps - 2) * yaw steps. */
     UFUNCTION(BlueprintCallable, Category="Camera Settings")
     int32 GetTotalAngles() const;

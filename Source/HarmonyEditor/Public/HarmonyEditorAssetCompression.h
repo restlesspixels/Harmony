@@ -5,7 +5,7 @@
 class UHarmonyDataAsset;
 struct FHarmonyRawData;
 
-// Public, exported half of HarmonyAssetCompression.h (HarmonyTraining Phase 4, CONTRACT_P4.md P1): other editor modules
+// Public, exported half of HarmonyAssetCompression.h: other editor modules
 // (HarmonyTrainingEditor) compress assets they write with exactly the code the PLY factory and the "Convert to Compressed"
 // action use. Private/HarmonyAssetCompression.h includes this header, so every existing include keeps working.
 namespace Harmony::Editor

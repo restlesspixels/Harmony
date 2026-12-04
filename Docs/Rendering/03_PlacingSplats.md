@@ -73,6 +73,8 @@ Select the actor and look under **Gaussian Splat** in the Details panel. These s
 | **Splat Scale** | 1.0 | Multiplies every splat's size on screen (0 to 4). Slightly above 1 can close small gaps; below 1 gives a pointillist look. |
 | **Write Depth To Scene** | On | Writes the splat's depth into Unreal's scene depth after translucency has been drawn. Depth of field and temporal upscaling (TSR) then treat splat pixels at their real distance. Turn it off if a depth-based effect should ignore this splat. |
 
+**Opacity Scale** and **Splat Scale** can be animated. In Sequencer, add the actor (or its Harmony component), click **+ Track** and choose either property. In Blueprint, use **Set Opacity Scale** and **Set Splat Scale**. Keying **Splat Scale** from about 0.15 up to 1 makes a scene grow from separate splats into a solid image, which is a quick way to show viewers that they are looking at a splat.
+
 ### Near Fade
 
 Splats close to the camera turn into large, blurry blobs. Near Fade makes them transparent before that happens.

@@ -30,7 +30,8 @@ public class HarmonyCapture : ModuleRules
         PrivateDependencyModuleNames.AddRange(
             new[]
             {
-                "CinematicCamera"   // UCineCameraComponent (the rig's MainCamera)
+                "CinematicCamera",  // UCineCameraComponent (the rig's MainCamera)
+                "Json"              // the capture fingerprint: trainer options compared by content, its JSON form
             });
 
         // Phase 9: AHarmonyCaptureRig::CaptureCurrentView reads the level viewport (editor builds only).

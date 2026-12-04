@@ -16,6 +16,7 @@
 #include "UObject/ScriptMacros.h"
 
 PRAGMA_DISABLE_DEPRECATION_WARNINGS
+class AActor;
 struct FHarmonyTrainingRequest;
 struct FHarmonyTrainingStatus;
 
@@ -23,7 +24,7 @@ struct FHarmonyTrainingStatus;
 struct Z_Construct_UScriptStruct_FHarmonyTrainingRequest_Statics;
 HARMONYTRAININGEDITOR_API UScriptStruct* Z_Construct_UScriptStruct_FHarmonyTrainingRequest(ETypeConstructPhase);
 
-#define FID_jellyfin_harmony_precompiled_work_5_9_Mac_pkg_HostProject_Plugins_Harmony_Source_HarmonyTrainingEditor_Public_HarmonyTrainingEditorSubsystem_h_24_GENERATED_BODY \
+#define FID_jellyfin_harmony_precompiled_work_5_9_Mac_pkg_HostProject_Plugins_Harmony_Source_HarmonyTrainingEditor_Public_HarmonyTrainingEditorSubsystem_h_26_GENERATED_BODY \
 	friend struct ::Z_Construct_UScriptStruct_FHarmonyTrainingRequest_Statics; \
 	UE_NODEBUG static UScriptStruct* StaticStruct() { return Z_Construct_UScriptStruct_FHarmonyTrainingRequest(ETypeConstructPhase::Inner); }
 
@@ -35,7 +36,7 @@ struct FHarmonyTrainingRequest;
 struct Z_Construct_UScriptStruct_FHarmonyTrainingStatus_Statics;
 HARMONYTRAININGEDITOR_API UScriptStruct* Z_Construct_UScriptStruct_FHarmonyTrainingStatus(ETypeConstructPhase);
 
-#define FID_jellyfin_harmony_precompiled_work_5_9_Mac_pkg_HostProject_Plugins_Harmony_Source_HarmonyTrainingEditor_Public_HarmonyTrainingEditorSubsystem_h_88_GENERATED_BODY \
+#define FID_jellyfin_harmony_precompiled_work_5_9_Mac_pkg_HostProject_Plugins_Harmony_Source_HarmonyTrainingEditor_Public_HarmonyTrainingEditorSubsystem_h_142_GENERATED_BODY \
 	friend struct ::Z_Construct_UScriptStruct_FHarmonyTrainingStatus_Statics; \
 	UE_NODEBUG static UScriptStruct* StaticStruct() { return Z_Construct_UScriptStruct_FHarmonyTrainingStatus(ETypeConstructPhase::Inner); }
 
@@ -44,7 +45,9 @@ struct FHarmonyTrainingStatus;
 // ********** End ScriptStruct FHarmonyTrainingStatus **********************************************
 
 // ********** Begin Class UHarmonyTrainingEditorSubsystem ******************************************
-#define FID_jellyfin_harmony_precompiled_work_5_9_Mac_pkg_HostProject_Plugins_Harmony_Source_HarmonyTrainingEditor_Public_HarmonyTrainingEditorSubsystem_h_150_RPC_WRAPPERS_NO_PURE_DECLS \
+#define FID_jellyfin_harmony_precompiled_work_5_9_Mac_pkg_HostProject_Plugins_Harmony_Source_HarmonyTrainingEditor_Public_HarmonyTrainingEditorSubsystem_h_233_RPC_WRAPPERS_NO_PURE_DECLS \
+	DECLARE_FUNCTION(execGetPreviewActor); \
+	DECLARE_FUNCTION(execGetNumValCameras); \
 	DECLARE_FUNCTION(execGetValCameraView); \
 	DECLARE_FUNCTION(execSaveAsset); \
 	DECLARE_FUNCTION(execSetLivePreview); \
@@ -64,7 +67,7 @@ struct FHarmonyTrainingStatus;
 struct Z_Construct_UClass_UHarmonyTrainingEditorSubsystem_Statics;
 HARMONYTRAININGEDITOR_API UClass* Z_Construct_UClass_UHarmonyTrainingEditorSubsystem(ETypeConstructPhase);
 
-#define FID_jellyfin_harmony_precompiled_work_5_9_Mac_pkg_HostProject_Plugins_Harmony_Source_HarmonyTrainingEditor_Public_HarmonyTrainingEditorSubsystem_h_150_INCLASS_NO_PURE_DECLS \
+#define FID_jellyfin_harmony_precompiled_work_5_9_Mac_pkg_HostProject_Plugins_Harmony_Source_HarmonyTrainingEditor_Public_HarmonyTrainingEditorSubsystem_h_233_INCLASS_NO_PURE_DECLS \
 private: \
 	friend struct ::Z_Construct_UClass_UHarmonyTrainingEditorSubsystem_Statics; \
 	friend HARMONYTRAININGEDITOR_API UClass* ::Z_Construct_UClass_UHarmonyTrainingEditorSubsystem(ETypeConstructPhase); \
@@ -73,7 +76,7 @@ public: \
 	DECLARE_SERIALIZER(UHarmonyTrainingEditorSubsystem)
 
 
-#define FID_jellyfin_harmony_precompiled_work_5_9_Mac_pkg_HostProject_Plugins_Harmony_Source_HarmonyTrainingEditor_Public_HarmonyTrainingEditorSubsystem_h_150_ENHANCED_CONSTRUCTORS \
+#define FID_jellyfin_harmony_precompiled_work_5_9_Mac_pkg_HostProject_Plugins_Harmony_Source_HarmonyTrainingEditor_Public_HarmonyTrainingEditorSubsystem_h_233_ENHANCED_CONSTRUCTORS \
 	/** Standard constructor, called after all reflected properties have been initialized */ \
 	NO_API UHarmonyTrainingEditorSubsystem(const FObjectInitializer& ObjectInitializer = FObjectInitializer::Get()); \
 	/** Deleted move- and copy-constructors, should never be used */ \
@@ -85,13 +88,13 @@ public: \
 	NO_API virtual ~UHarmonyTrainingEditorSubsystem();
 
 
-#define FID_jellyfin_harmony_precompiled_work_5_9_Mac_pkg_HostProject_Plugins_Harmony_Source_HarmonyTrainingEditor_Public_HarmonyTrainingEditorSubsystem_h_147_PROLOG
-#define FID_jellyfin_harmony_precompiled_work_5_9_Mac_pkg_HostProject_Plugins_Harmony_Source_HarmonyTrainingEditor_Public_HarmonyTrainingEditorSubsystem_h_150_GENERATED_BODY \
+#define FID_jellyfin_harmony_precompiled_work_5_9_Mac_pkg_HostProject_Plugins_Harmony_Source_HarmonyTrainingEditor_Public_HarmonyTrainingEditorSubsystem_h_230_PROLOG
+#define FID_jellyfin_harmony_precompiled_work_5_9_Mac_pkg_HostProject_Plugins_Harmony_Source_HarmonyTrainingEditor_Public_HarmonyTrainingEditorSubsystem_h_233_GENERATED_BODY \
 PRAGMA_DISABLE_DEPRECATION_WARNINGS \
 public: \
-	FID_jellyfin_harmony_precompiled_work_5_9_Mac_pkg_HostProject_Plugins_Harmony_Source_HarmonyTrainingEditor_Public_HarmonyTrainingEditorSubsystem_h_150_RPC_WRAPPERS_NO_PURE_DECLS \
-	FID_jellyfin_harmony_precompiled_work_5_9_Mac_pkg_HostProject_Plugins_Harmony_Source_HarmonyTrainingEditor_Public_HarmonyTrainingEditorSubsystem_h_150_INCLASS_NO_PURE_DECLS \
-	FID_jellyfin_harmony_precompiled_work_5_9_Mac_pkg_HostProject_Plugins_Harmony_Source_HarmonyTrainingEditor_Public_HarmonyTrainingEditorSubsystem_h_150_ENHANCED_CONSTRUCTORS \
+	FID_jellyfin_harmony_precompiled_work_5_9_Mac_pkg_HostProject_Plugins_Harmony_Source_HarmonyTrainingEditor_Public_HarmonyTrainingEditorSubsystem_h_233_RPC_WRAPPERS_NO_PURE_DECLS \
+	FID_jellyfin_harmony_precompiled_work_5_9_Mac_pkg_HostProject_Plugins_Harmony_Source_HarmonyTrainingEditor_Public_HarmonyTrainingEditorSubsystem_h_233_INCLASS_NO_PURE_DECLS \
+	FID_jellyfin_harmony_precompiled_work_5_9_Mac_pkg_HostProject_Plugins_Harmony_Source_HarmonyTrainingEditor_Public_HarmonyTrainingEditorSubsystem_h_233_ENHANCED_CONSTRUCTORS \
 private: \
 PRAGMA_ENABLE_DEPRECATION_WARNINGS
 

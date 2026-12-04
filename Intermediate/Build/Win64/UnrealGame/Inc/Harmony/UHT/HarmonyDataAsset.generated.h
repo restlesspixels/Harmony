@@ -22,7 +22,7 @@ PRAGMA_DISABLE_DEPRECATION_WARNINGS
 struct Z_Construct_UScriptStruct_FHarmonyCompressedQuantizationChannel_Statics;
 HARMONY_API UScriptStruct* Z_Construct_UScriptStruct_FHarmonyCompressedQuantizationChannel(ETypeConstructPhase);
 
-#define FID_HostProject_Plugins_Harmony_Source_Harmony_Public_HarmonyDataAsset_h_80_GENERATED_BODY \
+#define FID_HostProject_Plugins_Harmony_Source_Harmony_Public_HarmonyDataAsset_h_81_GENERATED_BODY \
 	friend struct ::Z_Construct_UScriptStruct_FHarmonyCompressedQuantizationChannel_Statics; \
 	UE_NODEBUG static UScriptStruct* StaticStruct() { return Z_Construct_UScriptStruct_FHarmonyCompressedQuantizationChannel(ETypeConstructPhase::Inner); }
 
@@ -34,7 +34,7 @@ struct FHarmonyCompressedQuantizationChannel;
 struct Z_Construct_UScriptStruct_FHarmonyCompressedQuantization_Statics;
 HARMONY_API UScriptStruct* Z_Construct_UScriptStruct_FHarmonyCompressedQuantization(ETypeConstructPhase);
 
-#define FID_HostProject_Plugins_Harmony_Source_Harmony_Public_HarmonyDataAsset_h_92_GENERATED_BODY \
+#define FID_HostProject_Plugins_Harmony_Source_Harmony_Public_HarmonyDataAsset_h_93_GENERATED_BODY \
 	friend struct ::Z_Construct_UScriptStruct_FHarmonyCompressedQuantization_Statics; \
 	UE_NODEBUG static UScriptStruct* StaticStruct() { return Z_Construct_UScriptStruct_FHarmonyCompressedQuantization(ETypeConstructPhase::Inner); }
 
@@ -46,7 +46,7 @@ struct FHarmonyCompressedQuantization;
 struct Z_Construct_UScriptStruct_FHarmonyCompressionFormat_Statics;
 HARMONY_API UScriptStruct* Z_Construct_UScriptStruct_FHarmonyCompressionFormat(ETypeConstructPhase);
 
-#define FID_HostProject_Plugins_Harmony_Source_Harmony_Public_HarmonyDataAsset_h_110_GENERATED_BODY \
+#define FID_HostProject_Plugins_Harmony_Source_Harmony_Public_HarmonyDataAsset_h_111_GENERATED_BODY \
 	friend struct ::Z_Construct_UScriptStruct_FHarmonyCompressionFormat_Statics; \
 	UE_NODEBUG static UScriptStruct* StaticStruct() { return Z_Construct_UScriptStruct_FHarmonyCompressionFormat(ETypeConstructPhase::Inner); }
 
@@ -58,7 +58,7 @@ struct FHarmonyCompressionFormat;
 struct Z_Construct_UScriptStruct_FHarmonyRawData_Statics;
 HARMONY_API UScriptStruct* Z_Construct_UScriptStruct_FHarmonyRawData(ETypeConstructPhase);
 
-#define FID_HostProject_Plugins_Harmony_Source_Harmony_Public_HarmonyDataAsset_h_134_GENERATED_BODY \
+#define FID_HostProject_Plugins_Harmony_Source_Harmony_Public_HarmonyDataAsset_h_135_GENERATED_BODY \
 	friend struct ::Z_Construct_UScriptStruct_FHarmonyRawData_Statics; \
 	UE_NODEBUG static UScriptStruct* StaticStruct() { return Z_Construct_UScriptStruct_FHarmonyRawData(ETypeConstructPhase::Inner); }
 
@@ -70,7 +70,7 @@ struct FHarmonyRawData;
 struct Z_Construct_UScriptStruct_FHarmonyVariantPointSet_Statics;
 HARMONY_API UScriptStruct* Z_Construct_UScriptStruct_FHarmonyVariantPointSet(ETypeConstructPhase);
 
-#define FID_HostProject_Plugins_Harmony_Source_Harmony_Public_HarmonyDataAsset_h_482_GENERATED_BODY \
+#define FID_HostProject_Plugins_Harmony_Source_Harmony_Public_HarmonyDataAsset_h_483_GENERATED_BODY \
 	friend struct ::Z_Construct_UScriptStruct_FHarmonyVariantPointSet_Statics; \
 	UE_NODEBUG static UScriptStruct* StaticStruct() { return Z_Construct_UScriptStruct_FHarmonyVariantPointSet(ETypeConstructPhase::Inner); }
 
@@ -82,7 +82,7 @@ struct FHarmonyVariantPointSet;
 struct Z_Construct_UScriptStruct_FHarmonyVariantSHBand_Statics;
 HARMONY_API UScriptStruct* Z_Construct_UScriptStruct_FHarmonyVariantSHBand(ETypeConstructPhase);
 
-#define FID_HostProject_Plugins_Harmony_Source_Harmony_Public_HarmonyDataAsset_h_537_GENERATED_BODY \
+#define FID_HostProject_Plugins_Harmony_Source_Harmony_Public_HarmonyDataAsset_h_538_GENERATED_BODY \
 	friend struct ::Z_Construct_UScriptStruct_FHarmonyVariantSHBand_Statics; \
 	UE_NODEBUG static UScriptStruct* StaticStruct() { return Z_Construct_UScriptStruct_FHarmonyVariantSHBand(ETypeConstructPhase::Inner); }
 
@@ -94,7 +94,7 @@ struct FHarmonyVariantSHBand;
 struct Z_Construct_UScriptStruct_FHarmonyLightingProbe_Statics;
 HARMONY_API UScriptStruct* Z_Construct_UScriptStruct_FHarmonyLightingProbe(ETypeConstructPhase);
 
-#define FID_HostProject_Plugins_Harmony_Source_Harmony_Public_HarmonyDataAsset_h_569_GENERATED_BODY \
+#define FID_HostProject_Plugins_Harmony_Source_Harmony_Public_HarmonyDataAsset_h_570_GENERATED_BODY \
 	friend struct ::Z_Construct_UScriptStruct_FHarmonyLightingProbe_Statics; \
 	UE_NODEBUG static UScriptStruct* StaticStruct() { return Z_Construct_UScriptStruct_FHarmonyLightingProbe(ETypeConstructPhase::Inner); }
 
@@ -106,7 +106,7 @@ struct FHarmonyLightingProbe;
 struct Z_Construct_UScriptStruct_FHarmonyShadowProxy_Statics;
 HARMONY_API UScriptStruct* Z_Construct_UScriptStruct_FHarmonyShadowProxy(ETypeConstructPhase);
 
-#define FID_HostProject_Plugins_Harmony_Source_Harmony_Public_HarmonyDataAsset_h_635_GENERATED_BODY \
+#define FID_HostProject_Plugins_Harmony_Source_Harmony_Public_HarmonyDataAsset_h_636_GENERATED_BODY \
 	friend struct ::Z_Construct_UScriptStruct_FHarmonyShadowProxy_Statics; \
 	UE_NODEBUG static UScriptStruct* StaticStruct() { return Z_Construct_UScriptStruct_FHarmonyShadowProxy(ETypeConstructPhase::Inner); }
 
@@ -118,7 +118,7 @@ struct FHarmonyShadowProxy;
 struct Z_Construct_UScriptStruct_FHarmonyReflectionProxy_Statics;
 HARMONY_API UScriptStruct* Z_Construct_UScriptStruct_FHarmonyReflectionProxy(ETypeConstructPhase);
 
-#define FID_HostProject_Plugins_Harmony_Source_Harmony_Public_HarmonyDataAsset_h_670_GENERATED_BODY \
+#define FID_HostProject_Plugins_Harmony_Source_Harmony_Public_HarmonyDataAsset_h_671_GENERATED_BODY \
 	friend struct ::Z_Construct_UScriptStruct_FHarmonyReflectionProxy_Statics; \
 	UE_NODEBUG static UScriptStruct* StaticStruct() { return Z_Construct_UScriptStruct_FHarmonyReflectionProxy(ETypeConstructPhase::Inner); }
 
@@ -126,11 +126,47 @@ HARMONY_API UScriptStruct* Z_Construct_UScriptStruct_FHarmonyReflectionProxy(ETy
 struct FHarmonyReflectionProxy;
 // ********** End ScriptStruct FHarmonyReflectionProxy *********************************************
 
+// ********** Begin ScriptStruct FHarmonyLightingProvenance ****************************************
+struct Z_Construct_UScriptStruct_FHarmonyLightingProvenance_Statics;
+HARMONY_API UScriptStruct* Z_Construct_UScriptStruct_FHarmonyLightingProvenance(ETypeConstructPhase);
+
+#define FID_HostProject_Plugins_Harmony_Source_Harmony_Public_HarmonyDataAsset_h_726_GENERATED_BODY \
+	friend struct ::Z_Construct_UScriptStruct_FHarmonyLightingProvenance_Statics; \
+	UE_NODEBUG static UScriptStruct* StaticStruct() { return Z_Construct_UScriptStruct_FHarmonyLightingProvenance(ETypeConstructPhase::Inner); }
+
+
+struct FHarmonyLightingProvenance;
+// ********** End ScriptStruct FHarmonyLightingProvenance ******************************************
+
+// ********** Begin ScriptStruct FHarmonySplatProvenance *******************************************
+struct Z_Construct_UScriptStruct_FHarmonySplatProvenance_Statics;
+HARMONY_API UScriptStruct* Z_Construct_UScriptStruct_FHarmonySplatProvenance(ETypeConstructPhase);
+
+#define FID_HostProject_Plugins_Harmony_Source_Harmony_Public_HarmonyDataAsset_h_768_GENERATED_BODY \
+	friend struct ::Z_Construct_UScriptStruct_FHarmonySplatProvenance_Statics; \
+	UE_NODEBUG static UScriptStruct* StaticStruct() { return Z_Construct_UScriptStruct_FHarmonySplatProvenance(ETypeConstructPhase::Inner); }
+
+
+struct FHarmonySplatProvenance;
+// ********** End ScriptStruct FHarmonySplatProvenance *********************************************
+
+// ********** Begin ScriptStruct FHarmonyVariantProvenance *****************************************
+struct Z_Construct_UScriptStruct_FHarmonyVariantProvenance_Statics;
+HARMONY_API UScriptStruct* Z_Construct_UScriptStruct_FHarmonyVariantProvenance(ETypeConstructPhase);
+
+#define FID_HostProject_Plugins_Harmony_Source_Harmony_Public_HarmonyDataAsset_h_823_GENERATED_BODY \
+	friend struct ::Z_Construct_UScriptStruct_FHarmonyVariantProvenance_Statics; \
+	UE_NODEBUG static UScriptStruct* StaticStruct() { return Z_Construct_UScriptStruct_FHarmonyVariantProvenance(ETypeConstructPhase::Inner); }
+
+
+struct FHarmonyVariantProvenance;
+// ********** End ScriptStruct FHarmonyVariantProvenance *******************************************
+
 // ********** Begin ScriptStruct FHarmonySplatVariantOption ****************************************
 struct Z_Construct_UScriptStruct_FHarmonySplatVariantOption_Statics;
 HARMONY_API UScriptStruct* Z_Construct_UScriptStruct_FHarmonySplatVariantOption(ETypeConstructPhase);
 
-#define FID_HostProject_Plugins_Harmony_Source_Harmony_Public_HarmonyDataAsset_h_719_GENERATED_BODY \
+#define FID_HostProject_Plugins_Harmony_Source_Harmony_Public_HarmonyDataAsset_h_848_GENERATED_BODY \
 	friend struct ::Z_Construct_UScriptStruct_FHarmonySplatVariantOption_Statics; \
 	UE_NODEBUG static UScriptStruct* StaticStruct() { return Z_Construct_UScriptStruct_FHarmonySplatVariantOption(ETypeConstructPhase::Inner); }
 
@@ -142,7 +178,7 @@ struct FHarmonySplatVariantOption;
 struct Z_Construct_UScriptStruct_FHarmonySplatVariantSet_Statics;
 HARMONY_API UScriptStruct* Z_Construct_UScriptStruct_FHarmonySplatVariantSet(ETypeConstructPhase);
 
-#define FID_HostProject_Plugins_Harmony_Source_Harmony_Public_HarmonyDataAsset_h_875_GENERATED_BODY \
+#define FID_HostProject_Plugins_Harmony_Source_Harmony_Public_HarmonyDataAsset_h_1009_GENERATED_BODY \
 	friend struct ::Z_Construct_UScriptStruct_FHarmonySplatVariantSet_Statics; \
 	UE_NODEBUG static UScriptStruct* StaticStruct() { return Z_Construct_UScriptStruct_FHarmonySplatVariantSet(ETypeConstructPhase::Inner); }
 
@@ -154,7 +190,7 @@ struct FHarmonySplatVariantSet;
 struct Z_Construct_UScriptStruct_FHarmonyFallbackOption_Statics;
 HARMONY_API UScriptStruct* Z_Construct_UScriptStruct_FHarmonyFallbackOption(ETypeConstructPhase);
 
-#define FID_HostProject_Plugins_Harmony_Source_Harmony_Public_HarmonyDataAsset_h_912_GENERATED_BODY \
+#define FID_HostProject_Plugins_Harmony_Source_Harmony_Public_HarmonyDataAsset_h_1046_GENERATED_BODY \
 	friend struct ::Z_Construct_UScriptStruct_FHarmonyFallbackOption_Statics; \
 	UE_NODEBUG static UScriptStruct* StaticStruct() { return Z_Construct_UScriptStruct_FHarmonyFallbackOption(ETypeConstructPhase::Inner); }
 
@@ -166,7 +202,7 @@ struct FHarmonyFallbackOption;
 struct Z_Construct_UScriptStruct_FHarmonyFallbackTierAssets_Statics;
 HARMONY_API UScriptStruct* Z_Construct_UScriptStruct_FHarmonyFallbackTierAssets(ETypeConstructPhase);
 
-#define FID_HostProject_Plugins_Harmony_Source_Harmony_Public_HarmonyDataAsset_h_960_GENERATED_BODY \
+#define FID_HostProject_Plugins_Harmony_Source_Harmony_Public_HarmonyDataAsset_h_1094_GENERATED_BODY \
 	friend struct ::Z_Construct_UScriptStruct_FHarmonyFallbackTierAssets_Statics; \
 	UE_NODEBUG static UScriptStruct* StaticStruct() { return Z_Construct_UScriptStruct_FHarmonyFallbackTierAssets(ETypeConstructPhase::Inner); }
 
@@ -178,7 +214,7 @@ struct FHarmonyFallbackTierAssets;
 struct Z_Construct_UClass_UHarmonyDataAsset_Statics;
 HARMONY_API UClass* Z_Construct_UClass_UHarmonyDataAsset(ETypeConstructPhase);
 
-#define FID_HostProject_Plugins_Harmony_Source_Harmony_Public_HarmonyDataAsset_h_977_INCLASS_NO_PURE_DECLS \
+#define FID_HostProject_Plugins_Harmony_Source_Harmony_Public_HarmonyDataAsset_h_1160_INCLASS_NO_PURE_DECLS \
 private: \
 	friend struct ::Z_Construct_UClass_UHarmonyDataAsset_Statics; \
 	friend HARMONY_API UClass* ::Z_Construct_UClass_UHarmonyDataAsset(ETypeConstructPhase); \
@@ -187,7 +223,7 @@ public: \
 	DECLARE_SERIALIZER(UHarmonyDataAsset)
 
 
-#define FID_HostProject_Plugins_Harmony_Source_Harmony_Public_HarmonyDataAsset_h_977_ENHANCED_CONSTRUCTORS \
+#define FID_HostProject_Plugins_Harmony_Source_Harmony_Public_HarmonyDataAsset_h_1160_ENHANCED_CONSTRUCTORS \
 	/** Standard constructor, called after all reflected properties have been initialized */ \
 	NO_API UHarmonyDataAsset(const FObjectInitializer& ObjectInitializer = FObjectInitializer::Get()); \
 	/** Deleted move- and copy-constructors, should never be used */ \
@@ -199,12 +235,12 @@ public: \
 	NO_API virtual ~UHarmonyDataAsset();
 
 
-#define FID_HostProject_Plugins_Harmony_Source_Harmony_Public_HarmonyDataAsset_h_974_PROLOG
-#define FID_HostProject_Plugins_Harmony_Source_Harmony_Public_HarmonyDataAsset_h_977_GENERATED_BODY \
+#define FID_HostProject_Plugins_Harmony_Source_Harmony_Public_HarmonyDataAsset_h_1157_PROLOG
+#define FID_HostProject_Plugins_Harmony_Source_Harmony_Public_HarmonyDataAsset_h_1160_GENERATED_BODY \
 PRAGMA_DISABLE_DEPRECATION_WARNINGS \
 public: \
-	FID_HostProject_Plugins_Harmony_Source_Harmony_Public_HarmonyDataAsset_h_977_INCLASS_NO_PURE_DECLS \
-	FID_HostProject_Plugins_Harmony_Source_Harmony_Public_HarmonyDataAsset_h_977_ENHANCED_CONSTRUCTORS \
+	FID_HostProject_Plugins_Harmony_Source_Harmony_Public_HarmonyDataAsset_h_1160_INCLASS_NO_PURE_DECLS \
+	FID_HostProject_Plugins_Harmony_Source_Harmony_Public_HarmonyDataAsset_h_1160_ENHANCED_CONSTRUCTORS \
 private: \
 PRAGMA_ENABLE_DEPRECATION_WARNINGS
 

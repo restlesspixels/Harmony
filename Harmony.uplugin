@@ -1,12 +1,12 @@
 {
 	"FileVersion": 3,
-	"Version": 1,
-	"VersionName": "0.0.1",
+	"Version": 2,
+	"VersionName": "0.0.2",
 	"FriendlyName": "Harmony",
 	"Description": "Harmony Gaussian splat rendering using UE5 RHI",
 	"Category": "Rendering",
-	"CreatedBy": "Spacemonster",
-	"CreatedByURL": "",
+	"CreatedBy": "Restless Pixels",
+	"CreatedByURL": "https://restlesspixels.com/harmony/",
 	"DocsURL": "",
 	"MarketplaceURL": "",
 	"SupportURL": "",
@@ -53,6 +53,11 @@
 			"Name": "HarmonyVariantManager",
 			"Type": "Runtime",
 			"LoadingPhase": "Default"
+		},
+		{
+			"Name": "HarmonyEditorMode",
+			"Type": "Editor",
+			"LoadingPhase": "Default"
 		}
 	],
 	"Plugins": [
@@ -62,6 +67,14 @@
 		},
 		{
 			"Name": "VariantManagerContent",
+			"Enabled": true
+		},
+		{
+			"Name": "GLTFExporter",
+			"Enabled": true
+		},
+		{
+			"Name": "Interchange",
 			"Enabled": true
 		}
 	]

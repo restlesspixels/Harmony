@@ -460,6 +460,8 @@ private:
 	};
 	TMap<UPTRINT, FFallbackProxyRenderTargetSet> FallbackProxyRenderTargetsByFamily_GameThread;
 	TStrongObjectPtr<UTextureRenderTarget2D> AutoExposureMeterMaskTarget_GameThread;
+	// Splats were uploaded and not released since (an upload of an empty scene is skipped, so they stay resident).
+	bool bSplatsResident_GameThread = false;
 	uint32 CachedSceneTopologyHash_GameThread = 0u;
 	uint32 CachedSceneTransformHash_GameThread = 0u;
 	// Every variant option of the (compressed) assets on screen as rows in the upload encoding, decoded once per asset

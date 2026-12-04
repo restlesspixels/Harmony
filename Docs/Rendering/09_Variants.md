@@ -64,6 +64,16 @@ A typical setup is a UI button that calls **Set Variant** with the set name "Tim
 
 **Set Variant** stores the request even when it returns false. If you assign a matching asset to the component later, the stored choice takes effect.
 
+### Switching in Sequencer
+
+The Harmony component's **Sequencer Variant** property (in the Variants category's advanced section) is the option shown for the asset's **first** variant set, by index: 0 is the base option, 1 the first other option, and so on, in the order the dropdown lists them. It can be keyed:
+
+1. Add the Harmony Actor (or its Harmony component) to a Level Sequence.
+2. Click **+ Track** and choose **Sequencer Variant**.
+3. Key the option index wherever the look should change.
+
+Each change fades with the Variants section's **Transition Duration**, including in Movie Render Queue renders, where the fade follows the sequence's time. A held key does nothing further, so a fade is never restarted. The property mirrors the dropdown, so it always shows the current option.
+
 ### Switching by index
 
 If you would rather work with numbers, the component's **Variant Selection** object mirrors the dropdowns:

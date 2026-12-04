@@ -3,11 +3,13 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "HarmonyDataAsset.h"          // FHarmonyRawData, FHarmonySplatVariantOption, FHarmonyVariantProvenance (M5b split bake)
+#include "HarmonyTrainingDataset.h"    // FHarmonyTrainingDataset (M5b variant runs)
 
 class UHarmonyDataAsset;
 
 /**
- * HarmonyTraining P10: configurable variants (notes/phase10.md).
+ * HarmonyTraining P10: configurable variants.
  *
  * A variant option is baked as a sparse appearance delta on a base Harmony asset: the same splats (position, rotation,
  * scale, opacity frozen), a new SH for the points whose colour the option changes. The pipeline, per option:
@@ -30,9 +32,17 @@ namespace HarmonyTrainingEditor
 		int32 DilatePx = 6;           // grow the changed region by this many pixels (box)
 		float OutsideWeight = 0.15f;  // loss weight of unchanged pixels in changed views (anchors boundary splats)
 		float MinChangedFraction = 0.0005f;   // views with fewer changed pixels are left out
+
+		// Editor mode M1 (design 4.5): which option of which job the masks are for, written into harmony_variant.json as
+		// set, option, base_option and job_id. Optional: an empty one is left out of the file (not known).
+		FString VariantSet;
+		FString VariantOption;
+		FString VariantBaseOption;
+		FString JobId;
 	};
 
-	/** Writes <VariantCache>/masks_variant_<ds>/<frame>.png and <VariantCache>/harmony_variant.json. Returns a summary line, or
+	/** Writes <VariantCache>/masks_variant_<ds>/<frame>.png and <VariantCache>/harmony_variant.json (with base_cache, the
+	    base capture's absolute folder as before, and base_cache_name, its folder name). Returns a summary line, or
 	    "ERROR: ..." */
 	HARMONYTRAININGEDITOR_API FString BuildVariantMasks(const FString& BaseCache, const FString& VariantCache, const FHarmonyVariantMaskSettings& Settings);
 
@@ -42,7 +52,9 @@ namespace HarmonyTrainingEditor
 		const FString& OptionsJson);
 
 	/** Delta of VariantPly against the base asset (points whose colour moved more than Threshold, 0..1) written into the
-	    asset's variant set SetName as option OptionName (replacing an option of that name), then the asset is saved. */
+	    asset's variant set SetName as option OptionName (replacing an option of that name), then the asset is saved.
+	    BakeInfo is free text for the option's BakeInfo; a JSON object instead is read for the keys info (that text),
+	    source_capture, base_capture and job_id (the option's provenance, as BakeVariantOptionDynamic reads them). */
 	HARMONYTRAININGEDITOR_API FString BakeVariantOption(const FString& BaseAssetPath, const FString& VariantPly, FName SetName, FName OptionName,
 		FName BaseOptionName, float Threshold, const FString& BakeInfo);
 
@@ -60,7 +72,7 @@ namespace HarmonyTrainingEditor
 	HARMONYTRAININGEDITOR_API FString EvaluateSplatOnCache(const FString& Splat, const FString& Cache, bool bChangedViewsOnly, const FString& EvalOutDir);
 
 	/**
-	 * P11 (notes/phase11_variants.md): TrainVariant with dynamic locking. Geometry is no longer frozen: per splat, opacity,
+	 * P11: TrainVariant with dynamic locking. Geometry is no longer frozen: per splat, opacity,
 	 * position and shape (rotation + scale) are three lock groups. A locked group stays exactly on the base (and stores
 	 * nothing); groups are unlocked where that buys the most, and the option may get splats of its own where the base's
 	 * cannot draw what the variant needs.
@@ -97,7 +109,7 @@ namespace HarmonyTrainingEditor
 	HARMONYTRAININGEDITOR_API FString RenderSplatViews(const FString& Splat, const FString& Cache, const FString& Views, const FString& OutDir);
 
 	/**
-	 * P11: bakes a variant trained by TrainVariantDynamic (or TrainVariant) into the asset as a sectioned option
+	 * Bakes a variant trained by TrainVariantDynamic (or TrainVariant) into the asset as a sectioned option
 	 * (FHarmonySplatVariantOption, FormatVersion 2) and saves the asset. VariantPly: rows [0, asset points) are the asset's
 	 * points in order, further rows are splats only the option has. Stored, each only for the points it concerns:
 	 * - appearance: the SH delta of the points whose colour moved more than sh_threshold (0.01, as P10; 0 = every point).
@@ -111,8 +123,57 @@ namespace HarmonyTrainingEditor
 	 *   <ply>_variant_rows.bin; without it every group is compared) and that really moved (opacity: another byte value;
 	 *   position: more than position_min (0.01) of the splat's size; shape: more than shape_min (0.01) relative change);
 	 * - the added rows with opacity >= added_min_opacity (1 / 255), compressed like the asset.
-	 * "info": free text for BakeInfo. Returns "OK: ..." with the sizes per section, or "ERROR: ...".
+	 * "info": free text for BakeInfo. "source_capture" (the option capture's folder name), "base_capture" (the base
+	 * capture's folder name its masks and deltas used) and "job_id": the option's provenance (editor mode M1), stamped with
+	 * the bake time; without any of the three the option has no record ("baked before change tracking").
+	 * Returns "OK: ..." with the sizes per section, or "ERROR: ...".
 	 */
 	HARMONYTRAININGEDITOR_API FString BakeVariantOptionDynamic(const FString& BaseAssetPath, const FString& VariantPly, FName SetName, FName OptionName,
 		FName BaseOptionName, const FString& SettingsJson);
+
+	// ================================================================================================================
+	// Editor mode M5b (harmony-editor-mode-m5-design.md 2.5): the variant bake in pieces, so a bake can run without
+	// blocking the editor. TrainVariantDynamic and BakeVariantOptionDynamic are compositions of these and behave as before.
+	// ================================================================================================================
+
+	/** One trainer run of a variant option (a stage of TrainVariantDynamic): TrainSplatFromDataset(*Dataset, Init, Steps,
+	    OutPly, OptionsJson), or a training session with the same inputs. */
+	struct FHarmonyVariantRunSpec
+	{
+		FString What;          // "measure (SH only)", "round 1", "stage 1 (proximal)", "stage 2 (option-only splats)"
+		FString Init;          // PLY the run starts from
+		int32 Steps = 0;
+		FString OutPly;        // the run's PLY (its _variant_rows.bin, _variant_pressure.f32, _variant_pull.f32 beside it)
+		FString OptionsJson;   // the trainer options, merged with the project's defaults
+		TSharedPtr<const FHarmonyTrainingDataset> Dataset;   // the option capture's changed views (shared by every run)
+	};
+
+	/** What BuildVariantOptionDynamic needs from the base asset, taken on the game thread: its splats as the renderer
+	    shows them (a compressed asset decompressed on a copy) and its quantisation. */
+	struct HARMONYTRAININGEDITOR_API FHarmonyVariantBakeInput
+	{
+		FString AssetPath;
+		FHarmonyRawData Base;
+		bool bCompressedBase = false;
+		FHarmonyCompressedQuantization BaseQ;
+		bool bValid = false;
+		FString Error;   // why not bValid
+
+		static FHarmonyVariantBakeInput FromAsset(const UHarmonyDataAsset& Asset);
+	};
+
+	/** The guards of a bake's names (set and option required; the base option is what the asset's splats show). "" or
+	    "ERROR: ...". Game thread. */
+	HARMONYTRAININGEDITOR_API FString CheckVariantBakeNames(const UHarmonyDataAsset& Asset, FName SetName, FName OptionName, FName BaseOptionName);
+
+	/** BakeVariantOptionDynamic's delta and codebooks (settings as there) into Out, without the asset: any thread. "" or
+	    "ERROR: ...". Out's name, point set and provenance are set by CommitVariantOption. */
+	HARMONYTRAININGEDITOR_API FString BuildVariantOptionDynamic(const FHarmonyVariantBakeInput& Input, const FString& VariantPly, const FString& SettingsJson,
+		FHarmonySplatVariantOption& Out);
+
+	/** Writes the option into the asset's set (replacing an option of that name; BaseOptionName sets the set's base when
+	    given), stamps the provenance and saves the asset. Game thread. "OK: <set> / <option> -> <asset>: <bake info>" or
+	    "ERROR: ...". */
+	HARMONYTRAININGEDITOR_API FString CommitVariantOption(const FString& AssetPath, FName SetName, FName OptionName, FName BaseOptionName,
+		FHarmonySplatVariantOption&& Option, const FHarmonyVariantProvenance& Provenance);
 }

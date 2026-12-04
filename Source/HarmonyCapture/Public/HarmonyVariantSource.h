@@ -9,7 +9,21 @@
 class UMaterialInterface;
 class UMeshComponent;
 
-/** P10: one variant set (slot) a variant source offers: its options and which one the scene shows now. */
+/** An option a variant source knows of but does not offer, and why (so a panel can say so instead of leaving it out). */
+USTRUCT(BlueprintType)
+struct HARMONYCAPTURE_API FHarmonyCaptureVariantSkip
+{
+    GENERATED_BODY()
+
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Variants")
+    FName Option;
+
+    /** Why it is not offered. Level Variant Sets: nothing_captured (the variant captures no property). */
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Variants")
+    FName ReasonCode;
+};
+
+/** One variant set (slot) a variant source offers: its options and which one the scene shows now. */
 USTRUCT(BlueprintType)
 struct HARMONYCAPTURE_API FHarmonyCaptureVariantSet
 {
@@ -24,10 +38,14 @@ struct HARMONYCAPTURE_API FHarmonyCaptureVariantSet
     /** The option the scene shows now (the base capture's option; NAME_None when unknown). */
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Variants")
     FName CurrentOption;
+
+    /** Options the source left out of Options (they cannot be captured or baked), each with its reason. */
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Variants")
+    TArray<FHarmonyCaptureVariantSkip> SkippedOptions;
 };
 
 /**
- * P10 configurable variants: where the capture rig gets the scene's configuration options from. The rig captures the
+ * Where the capture rig gets the scene's configuration options from. The rig captures the
  * base scene, then, per option of each variant set, applies it here, captures again with the same poses and bakes the
  * difference into the Harmony asset as that option. Harmony itself knows nothing about configuration systems: a source
  * only lists sets and options and applies one. Built in: UHarmonyMaterialVariantSource (material swaps, no other system)
@@ -54,6 +72,36 @@ public:
 
     virtual TArray<FHarmonyCaptureVariantSet> GetVariantSets_Implementation(UObject* WorldContextObject) const { return {}; }
     virtual bool ApplyVariant_Implementation(UObject* WorldContextObject, FName SetName, FName OptionName) { return false; }
+
+    /** 27 Nov 2026: the exposure (EV100) an option is captured at when the source sets one (a lighting look with its own
+        exposure, such as Dusk); false: the rig's exposure setting decides. */
+    virtual bool GetOptionExposureEV100(FName SetName, FName OptionName, float& OutEV100) const { return false; }
+
+    /** GetVariantSets, for C++ code that may run inside an FHarmonyVariantInspection: there each source is asked once
+        (later calls with the same world get the first answer) and loads nothing. bOutKnown (optional): false when the
+        source could not list its sets without loading an asset (only inside an inspection; the sets are then empty). */
+    TArray<FHarmonyCaptureVariantSet> ReadVariantSets(UObject* WorldContextObject, bool* bOutKnown = nullptr) const;
+};
+
+/**
+ * Variant sets read for looking only (the editor's capture state, which a panel polls). While one is alive on the game
+ * thread, a source loads nothing: one whose sets live in an asset that is not in memory calls ReportNotLoaded and lists
+ * no sets, and UHarmonyVariantSource::ReadVariantSets asks each source once. Nested inspections share the outermost one.
+ */
+class HARMONYCAPTURE_API FHarmonyVariantInspection
+{
+public:
+    FHarmonyVariantInspection();
+    ~FHarmonyVariantInspection();
+    FHarmonyVariantInspection(const FHarmonyVariantInspection&) = delete;
+    FHarmonyVariantInspection& operator=(const FHarmonyVariantInspection&) = delete;
+
+    /** True while an inspection is alive: a source must not load anything now. */
+    static bool IsActive();
+
+    /** For a source's GetVariantSets while IsActive(): what it would list is in an asset that is not loaded, so its sets
+        are not known (it returns none). */
+    static void ReportNotLoaded();
 };
 
 /** One material swap of a material-swap option. */
@@ -137,7 +185,7 @@ struct HARMONYCAPTURE_API FHarmonyMaterialSavedSlots
     TArray<FHarmonyMaterialSavedSlot> Slots;
 };
 
-/** P10: the built-in variant source - options as lists of material swaps, no configuration system needed. */
+/** The built-in variant source - options as lists of material swaps, no configuration system needed. */
 UCLASS(meta=(DisplayName="Material Swaps"))
 class HARMONYCAPTURE_API UHarmonyMaterialVariantSource : public UHarmonyVariantSource
 {

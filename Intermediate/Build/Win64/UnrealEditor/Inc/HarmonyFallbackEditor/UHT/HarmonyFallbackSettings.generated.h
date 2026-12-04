@@ -46,7 +46,7 @@ struct FHarmonyFallbackOptionSource;
 struct Z_Construct_UScriptStruct_FHarmonyFallbackSettings_Statics;
 HARMONYFALLBACKEDITOR_API UScriptStruct* Z_Construct_UScriptStruct_FHarmonyFallbackSettings(ETypeConstructPhase);
 
-#define FID_HostProject_Plugins_Harmony_Source_HarmonyFallbackEditor_Public_HarmonyFallbackSettings_h_68_GENERATED_BODY \
+#define FID_HostProject_Plugins_Harmony_Source_HarmonyFallbackEditor_Public_HarmonyFallbackSettings_h_67_GENERATED_BODY \
 	friend struct ::Z_Construct_UScriptStruct_FHarmonyFallbackSettings_Statics; \
 	UE_NODEBUG static UScriptStruct* StaticStruct() { return Z_Construct_UScriptStruct_FHarmonyFallbackSettings(ETypeConstructPhase::Inner); }
 

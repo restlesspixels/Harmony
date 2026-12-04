@@ -5,6 +5,7 @@
 		"Harmony": "UnrealEditor-Harmony.dll",
 		"HarmonyCapture": "UnrealEditor-HarmonyCapture.dll",
 		"HarmonyEditor": "UnrealEditor-HarmonyEditor.dll",
+		"HarmonyEditorMode": "UnrealEditor-HarmonyEditorMode.dll",
 		"HarmonyFallbackEditor": "UnrealEditor-HarmonyFallbackEditor.dll",
 		"HarmonyShaders": "UnrealEditor-HarmonyShaders.dll",
 		"HarmonyTraining": "UnrealEditor-HarmonyTraining.dll",
