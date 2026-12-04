@@ -63,11 +63,11 @@ Rendering is usually the largest part. The rig shows an estimate before you star
 
 ### Memory
 
-The dataset is held in RAM while training: about 6.8 GB for 4,500 views at 512 pixels. The fallback mesh builder peaks at about 15 GB of RAM.
+The dataset is held in RAM while it is captured and trained, with every view compressed without loss: about 2 MB a view at 1024 pixels (image, depth and sky) instead of 10 MB. The trainer unpacks only the views it is about to use. The editor lets go of a capture once its training has finished, so a job never holds two captures at once. The fallback mesh builder peaks at about 15 GB of RAM.
 
 ### Disk
 
-Each capture is cached on disk, about 3.6 GB for 4,000 views. By default Harmony keeps the three newest caches and deletes older ones. See [Dataset Cache](04_DatasetCache.md).
+Each capture is cached on disk, about 3.6 GB for 4,000 views. Harmony keeps the newest capture of each rig, level and asset and everything that is still needed, and by default three superseded captures on top; older ones are deleted. See [Dataset Cache](04_DatasetCache.md#pruning).
 
 ## The pieces
 
@@ -76,7 +76,7 @@ Each capture is cached on disk, about 3.6 GB for 4,000 views. By default Harmony
 | Harmony Capture Rig | **Place Actors** panel, search for "Harmony Capture Rig" | [The Capture Rig](02_CaptureRig.md) |
 | Capture buttons | Rig **Details** panel, **Capture** category | [Capture and Train](03_CaptureAndTrain.md) |
 | Project defaults | **Edit > Project Settings > Plugins > Harmony Training** | [Capture and Train](03_CaptureAndTrain.md#project-settings) |
-| Dataset cache | `Saved/HarmonyTraining/Datasets` in your project | [Dataset Cache](04_DatasetCache.md) |
+| Dataset cache | `Saved/HarmonyTraining/Datasets` in your project, or the rig's **Working Directory** | [Dataset Cache](04_DatasetCache.md) |
 | Variants | Rig **Details** panel, **Variants** category | [Variants](05_Variants.md) |
 | Lighting probe, shadow and floor data | Captured with the views, stored in the asset | [Lighting Capture](06_LightingCapture.md) |
 | Fallback mesh builder | Rig **Details** panel, **Capture** category | [Fallback Mesh](07_FallbackMesh.md) |
@@ -92,7 +92,7 @@ Harmony is in Alpha, and baking is its newest part. Know these before you plan a
 
 - It looks right from inside the captured area and gets worse the further you move outside it. Size the include box to where viewers will actually be.
 - The lighting is baked in. You cannot relight the splat, and moving objects in the original level are frozen as they were captured.
-- Training images are half the capture resolution. Very fine detail such as gravel or paving grain is softened.
+- Training images are the capture resolution (Resolution 1024 saves 1024 × 1024 images). Detail finer than a pixel at that resolution, such as gravel or paving grain, is softened.
 - A splat asset holds at most 2,097,120 splats. The default training cap is 1,000,000.
 
 **During capture**

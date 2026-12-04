@@ -23,7 +23,7 @@ The fallback mesh builder turns a capture into simplified, textured static meshe
 ## Requirements
 
 - Windows with a Shader Model 6 GPU, the same as [baking](01_Overview.md#requirements).
-- A cached capture of the level, made with **Capture Only** or **Capture and Train**. The default **Max Cached Datasets** of 3 deletes older caches, so build the fallback before the capture is pruned. See [Pruning](04_DatasetCache.md#pruning).
+- A cached capture of the level, made with **Capture Only** or **Capture and Train**. Pruning always keeps the rig's newest capture, which is the one the button uses; an older capture you want to build from can be deleted once it is superseded. See [Pruning](04_DatasetCache.md#pruning).
 - For the meshes to be recorded on the splat asset, the trained asset must exist. With **Capture Only** and no trained asset, the meshes are still built; they are just not recorded anywhere.
 - Memory: about 15 GB of RAM at peak on the showroom example.
 
@@ -36,7 +36,7 @@ A dialog reads **Building the Harmony fallback meshes (minutes)...**. The build 
 
 If there is no capture to build from, the error is `no capture of <level> in the dataset cache (run Capture Only or Capture and Train first)`.
 
-The build uses the newest base capture of the level for the rig's **Output Asset**, then each option of the rig's **Variant Source** (limited to **Variant Sets to Bake** if set) whose capture exists and is not older than the base.
+The build uses the newest base capture of the level for the rig's **Output Asset** (empty means `SPL_<level name>`, the asset **Capture and Train** writes), then each option of the rig's **Variant Source** (limited to **Variant Sets to Bake** if set) whose capture exists and is not older than the base. It looks in the rig's working folder and in the project's **Dataset Cache Root**, and skips captures that another rig made; captures from Harmony versions that did not record the rig still count. The captures it reads are kept from pruning until the build ends.
 
 ## What is written
 

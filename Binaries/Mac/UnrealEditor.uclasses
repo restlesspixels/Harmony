@@ -24,13 +24,16 @@
         "HarmonyFallbackOption",
         "HarmonyFallbackTierAssets",
         "HarmonyLightingProbe",
+        "HarmonyLightingProvenance",
         "HarmonyProxyRenderTargetSet",
         "HarmonyRawData",
         "HarmonyReflectionProxy",
         "HarmonyShadowProxy",
+        "HarmonySplatProvenance",
         "HarmonySplatVariantOption",
         "HarmonySplatVariantSet",
         "HarmonyVariantPointSet",
+        "HarmonyVariantProvenance",
         "HarmonyVariantSHBand"
       ],
       "Enums": [
@@ -64,22 +67,33 @@
     "HarmonyCapture": {
       "Classes": [
         "HarmonyCaptureBoundsComponent",
+        "HarmonyCaptureFingerprintLibrary",
         "HarmonyCaptureGridSampler",
         "HarmonyCaptureRadialSampler",
         "HarmonyCaptureRig",
         "HarmonyCaptureSampleMarker",
+        "HarmonyLevelSettings",
+        "HarmonyLevelVisibilityVariantSource",
         "HarmonyMaterialVariantSource",
+        "HarmonyTrainingOptionsLibrary",
         "HarmonyVariantSource"
       ],
       "Structs": [
         "HarmonyCaptureCustomView",
+        "HarmonyCaptureFingerprint",
         "HarmonyCaptureJobSettings",
         "HarmonyCaptureVariantSet",
+        "HarmonyCaptureVariantSkip",
+        "HarmonyCaptureVolumeInfo",
+        "HarmonyExternalVariant",
+        "HarmonyLevelFallbackSettings",
         "HarmonyMaterialSavedSlot",
         "HarmonyMaterialSavedSlots",
         "HarmonyMaterialSwap",
         "HarmonyMaterialVariantOption",
         "HarmonyMaterialVariantSet",
+        "HarmonySublevelVariantOption",
+        "HarmonySublevelVariantSet",
         "HarmonyVariantProbeOverride"
       ],
       "Enums": [
@@ -88,6 +102,8 @@
         "EHarmonyCaptureSamplingPattern",
         "EHarmonyCaptureShotSet",
         "EHarmonyFloorReflectionBake",
+        "EHarmonySplatBudgetSource",
+        "EHarmonyTrainingPace",
         "EHarmonyVariantProbeStore"
       ],
       "Delegates": [],
@@ -103,6 +119,33 @@
       ],
       "Structs": [],
       "Enums": [],
+      "Delegates": [],
+      "ScriptNames": {}
+    },
+    "HarmonyEditorMode": {
+      "Classes": [
+        "HarmonyEdMode",
+        "HarmonyModeLibrary",
+        "HarmonyModeModel",
+        "HarmonyModeTestLibrary"
+      ],
+      "Structs": [
+        "HarmonyButtonView",
+        "HarmonyConsequence",
+        "HarmonyDetailLine",
+        "HarmonyFolderDropView",
+        "HarmonyMessageView",
+        "HarmonyNextStepView",
+        "HarmonyProgressData",
+        "HarmonyRowData",
+        "HarmonyStepperTab"
+      ],
+      "Enums": [
+        "EHarmonyButtonWeight",
+        "EHarmonyChipSize",
+        "EHarmonyModeDialogAnswer",
+        "EHarmonySceneView"
+      ],
       "Delegates": [],
       "ScriptNames": {}
     },
@@ -141,6 +184,12 @@
     "HarmonyTrainingEditor": {
       "Classes": [
         "HarmonyCaptureJobSubsystem",
+        "HarmonyCaptureJobTestListener",
+        "HarmonyCaptureStateLibrary",
+        "HarmonySplatPlacementLibrary",
+        "HarmonyStateTextLibrary",
+        "HarmonyTestVariantSource",
+        "HarmonyTrainingBudgetLibrary",
         "HarmonyTrainingEditorDepthLibrary",
         "HarmonyTrainingEditorLibrary",
         "HarmonyTrainingEditorSubsystem",
@@ -148,18 +197,65 @@
         "HarmonyTrainingSettings"
       ],
       "Structs": [
+        "HarmonyActionEstimate",
+        "HarmonyActionState",
+        "HarmonyAssetVariant",
+        "HarmonyCaptureFolderState",
+        "HarmonyCaptureJobGroup",
+        "HarmonyCaptureJobStatus",
+        "HarmonyCaptureJobStepInfo",
+        "HarmonyCaptureLiveProgress",
+        "HarmonyCaptureState",
+        "HarmonyDatasetCheck",
+        "HarmonyExcludedActorState",
+        "HarmonyFolderBakeEntry",
+        "HarmonyFolderTiming",
+        "HarmonyFolderTrainingEntry",
+        "HarmonyItemState",
+        "HarmonyLiveProgress",
+        "HarmonyOutputState",
+        "HarmonyPruneDecision",
+        "HarmonyRigState",
+        "HarmonyRunRecord",
+        "HarmonyRunRecordStep",
+        "HarmonySavedTrainingState",
+        "HarmonySplatRecord",
+        "HarmonySplatRecordFallbackTier",
+        "HarmonySplatRecordVariant",
+        "HarmonyStateMessage",
+        "HarmonyStepState",
         "HarmonyTrainingCaptureResult",
         "HarmonyTrainingRequest",
-        "HarmonyTrainingStatus"
+        "HarmonyTrainingStatus",
+        "HarmonyVariantKey",
+        "HarmonyVariantSetPlan",
+        "HarmonyVariantState",
+        "HarmonyVolumeState"
       ],
       "Enums": [
+        "EHarmonyCaptureJobKind",
+        "EHarmonyCaptureJobPhase",
+        "EHarmonyCapturePart",
+        "EHarmonyCaptureSource",
+        "EHarmonyItemStatus",
+        "EHarmonyJobStepState",
+        "EHarmonyMessageSeverity",
+        "EHarmonyPruneFate",
+        "EHarmonyRunState",
+        "EHarmonyStep",
         "EHarmonyTrainingCacheMode",
-        "EHarmonyTrainingInitMode"
+        "EHarmonyTrainingInitMode",
+        "EHarmonyVariantSetPlan"
       ],
       "Delegates": [
+        "HarmonyCaptureJobChanged__DelegateSignature",
+        "HarmonyCaptureJobFinished__DelegateSignature",
+        "HarmonyCaptureJobRefused__DelegateSignature",
         "OnHarmonyTrainingFinished__DelegateSignature"
       ],
-      "ScriptNames": {}
+      "ScriptNames": {
+        "HarmonyVariantSetPlanKind": "EHarmonyVariantSetPlan"
+      }
     },
     "HarmonyVariantManager": {
       "Classes": [

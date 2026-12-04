@@ -9,6 +9,7 @@ class UStaticMesh;
 class UMaterialInterface;
 
 class UTextureCube;
+struct FAssetData;
 
 UENUM()
 enum class EHarmonyAssetEncoding : uint8
@@ -466,7 +467,7 @@ struct FHarmonyRawData
     }
 };
 
-// P11: how a section of a variant option lists the points it changes.
+// How a section of a variant option lists the points it changes.
 UENUM()
 enum class EHarmonyVariantPointSetMode : uint8
 {
@@ -499,7 +500,7 @@ struct HARMONY_API FHarmonyVariantPointSet
     bool Get(int32 NumPoints, TArray<int32>& OutIndices) const;
 };
 
-// P11: how an option stores the view-dependent part of its SH delta (coefficients 1..15).
+// How an option stores the view-dependent part of its SH delta (coefficients 1..15).
 UENUM()
 enum class EHarmonyVariantSHRestMode : uint8
 {
@@ -513,7 +514,7 @@ enum class EHarmonyVariantSHRestMode : uint8
     BandCodebooksLumaChroma
 };
 
-// P11: codebooks an SH-rest mode stores (0 for the modes without codebooks) and the vector length of codebook Index.
+// Codebooks an SH-rest mode stores (0 for the modes without codebooks) and the vector length of codebook Index.
 FORCEINLINE int32 GetHarmonyVariantSHCodebookCount(const EHarmonyVariantSHRestMode Mode)
 {
     return Mode == EHarmonyVariantSHRestMode::BandCodebooks ? 3 : (Mode == EHarmonyVariantSHRestMode::BandCodebooksLumaChroma ? 6 : 0);
@@ -530,7 +531,7 @@ FORCEINLINE int32 GetHarmonyVariantSHCodebookDim(const EHarmonyVariantSHRestMode
     return Coefficients[Band] * 3;
 }
 
-// P11: one SH band (1: coefficients 1-3, 2: 4-8, 3: 9-15) of an option stored as codebook indices.
+// One SH band (1: coefficients 1-3, 2: 4-8, 3: 9-15) of an option stored as codebook indices.
 USTRUCT()
 struct HARMONY_API FHarmonyVariantSHBand
 {
@@ -558,7 +559,7 @@ struct HARMONY_API FHarmonyVariantSHBand
     TArray<uint8> Indices;
 };
 
-// Phase 13: the lighting of the captured scene, for lighting what is put into the splat environment afterwards (a vehicle).
+// The lighting of the captured scene, for lighting what is put into the splat environment afterwards (a vehicle).
 // Taken during the Harmony capture from the rig's centre: a 360 degree HDR capture of the scene in absolute radiance (the
 // scene's own units, independent of exposure). The asset has one for its base look and each variant option can have its
 // own (time of day changes the lighting). UHarmonyLightingComponent (on AHarmonyActor) lights the level with it through a
@@ -614,12 +615,12 @@ struct HARMONY_API FHarmonyLightingProbe
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Lighting", meta = (EditCondition = "bHasSun"))
     float SunIlluminance = 0.0f;
 
-    // Phase 14: the sun's share of the light on the ground around the stand (direct sun over all light, per channel),
+    // The sun's share of the light on the ground around the stand (direct sun over all light, per channel),
     // measured at capture. A shadow of the sun takes this much of the light away; the rest is the sky's.
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Lighting")
     FLinearColor SunFraction = FLinearColor(0.0f, 0.0f, 0.0f, 1.0f);
 
-    // Phase 14: whether the sun reaches the stand at all (no: what stands there is in the shade already and gets no sun
+    // Whether the sun reaches the stand at all (no: what stands there is in the shade already and gets no sun
     // shadow of its own).
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Lighting")
     bool bSunReachesStand = false;
@@ -627,7 +628,7 @@ struct HARMONY_API FHarmonyLightingProbe
     bool IsValid() const { return Cubemap != nullptr; }
 };
 
-// Phase 14: what the shadows of things put into the environment fall on: the ground around the stand as a heightfield,
+// What the shadows of things put into the environment fall on: the ground around the stand as a heightfield,
 // taken at capture from above (below a height cap, so crowns and roofs are not in it). One per asset: variants share it.
 USTRUCT(BlueprintType)
 struct HARMONY_API FHarmonyShadowProxy
@@ -659,8 +660,8 @@ struct HARMONY_API FHarmonyShadowProxy
     bool IsValid() const { return Size > 1 && HalfExtent > 0.0f && Heights.Num() == Size * Size * 2; }
 };
 
-// Phase 16: the floor's material around the stand, for reflecting what is put into the environment (a vehicle) in a shiny
-// floor (notes/phase16_floor_reflections.md). Taken at capture from above over the shadow proxy's square (GBuffer
+// The floor's material around the stand, for reflecting what is put into the environment (a vehicle) in a shiny
+// floor. Taken at capture from above over the shadow proxy's square (GBuffer
 // roughness, specular and metallic), with the plane the reflection mirrors about, fitted at the stand. One per asset:
 // variants share it (the floor's material does not change with the time of day). Empty: no reflections (the capture's
 // Floor Reflection setting was Never, or Auto found the floor too rough to show one).
@@ -710,7 +711,135 @@ struct HARMONY_API FHarmonyReflectionProxy
     bool IsValid() const { return Size > 1 && HalfExtent > 0.0f && Material.Num() == Size * Size * 4 && !PlaneNormal.IsNearlyZero(); }
 };
 
-// P10 configurable variants: one option of a variant set, stored as a sparse appearance delta on the asset's base splats.
+// ---- Records of what an asset's contents were made from. The editor code that writes the contents (the training commit,
+// the lighting probe import, a variant bake, the fallback build) fills them in the same package save, and the capture
+// state function reads them to tell whether a capture or a setting changed since. The structs are plain data and exist
+// in every build; the properties that hold them are editor-only. Capture names are folder names; times are UTC, ISO 8601.
+// An empty record means "written before records existed, or by a path that leaves none", never "made from nothing".
+// The records stay with the package: they are not cooked, and a .harmony file does not carry them (HarmonyFile.cpp skips
+// editor-only properties), so an asset imported from one has none.
+
+// What the asset's own lighting probe, shadow proxy and reflection proxy were imported from.
+USTRUCT(BlueprintType)
+struct HARMONY_API FHarmonyLightingProvenance
+{
+    GENERATED_BODY()
+
+    // The capture they came from. Empty: no record.
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Provenance")
+    FString SourceCaptureName;
+
+    // UHarmonyDataAsset::PointSetId at the import. The record outlives the splats it was made for (OnSplatDataReplaced
+    // keeps it), so another id than the asset's means the lighting is from an older capture than the splats.
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Provenance")
+    FGuid SplatPointSetId;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Provenance")
+    bool bProbe = false;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Provenance")
+    bool bShadowProxy = false;
+
+    // The capture's Floor Reflection setting: auto, always or never.
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Provenance")
+    FString ReflectionMode;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Provenance")
+    bool bReflectionBaked = false;
+
+    // Why the reflection was or was not baked (the capture's floor_reflection.reason_code).
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Provenance")
+    FName ReflectionReasonCode;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Provenance")
+    FString ImportedAtUtc;
+
+    // The lighting was removed from the asset on purpose (ClearLightingProbe), at ImportedAtUtc.
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Provenance")
+    bool bCleared = false;
+
+    bool HasRecord() const { return !SourceCaptureName.IsEmpty() || !ImportedAtUtc.IsEmpty() || bCleared; }
+};
+
+// What the asset's splats were trained from, and with which settings.
+USTRUCT(BlueprintType)
+struct HARMONY_API FHarmonySplatProvenance
+{
+    GENERATED_BODY()
+
+    // "capture" (a Harmony capture), "external" (a dataset folder made elsewhere) or empty: no record.
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Provenance")
+    FString SourceKind;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Provenance")
+    FString SourceCaptureName;
+
+    // Absolute, on the machine that trained: for information only (SourceCaptureName identifies the capture).
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Provenance")
+    FString SourceCapturePath;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Provenance")
+    FString SourceJobId;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Provenance")
+    FString SourceRigPath;
+
+    // The capture's rendered_poses_hash.
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Provenance")
+    FString SourcePosesHash;
+
+    // The capture's fingerprint (UHarmonyCaptureFingerprintLibrary::CaptureFingerprintToJson).
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Provenance")
+    FString SourceFingerprintJson;
+
+    // UHarmonyCaptureFingerprintLibrary::HashTrainingSettings of the steps and options the training was asked for.
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Provenance")
+    FString TrainingHash;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Provenance")
+    int32 StepsRequested = 0;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Provenance")
+    int32 StepsDone = 0;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Provenance")
+    int32 NumSplats = 0;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Provenance")
+    FString TrainedAtUtc;
+
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Provenance")
+    FHarmonyLightingProvenance Lighting;
+
+    // The training record (Lighting has its own).
+    bool HasRecord() const { return !SourceKind.IsEmpty(); }
+};
+
+// What a variant option was baked from. Not Blueprint-exposed: the property that holds it is an editor-only struct member,
+// which UHT does not allow Blueprint to see (Python reads it with get_editor_property).
+USTRUCT(BlueprintType)
+struct HARMONY_API FHarmonyVariantProvenance
+{
+    GENERATED_BODY()
+
+    // The option's capture.
+    UPROPERTY(VisibleAnywhere, Category = "Provenance")
+    FString SourceCaptureName;
+
+    // The base capture its masks and deltas were made against.
+    UPROPERTY(VisibleAnywhere, Category = "Provenance")
+    FString BaseCaptureName;
+
+    UPROPERTY(VisibleAnywhere, Category = "Provenance")
+    FString SourceJobId;
+
+    UPROPERTY(VisibleAnywhere, Category = "Provenance")
+    FString BakedAtUtc;
+
+    bool HasRecord() const { return !SourceCaptureName.IsEmpty() || !BaseCaptureName.IsEmpty() || !SourceJobId.IsEmpty() || !BakedAtUtc.IsEmpty(); }
+};
+
+// One option of a variant set, stored as a sparse appearance delta on the asset's base splats.
 // Geometry (position, rotation, scale, opacity) is shared with the base; an option replaces the full SH (16 coefficients x
 // RGB, raw SH: coefficient 0 is the DC term) of the points it lists. Points not listed keep the base appearance.
 USTRUCT(BlueprintType)
@@ -737,17 +866,22 @@ struct HARMONY_API FHarmonySplatVariantOption
     UPROPERTY(VisibleAnywhere, Category = "Gaussian Splat|Variants")
     FString BakeInfo;
 
-    // Phase 13: the scene's lighting with this option shown (empty: the asset's own probe applies).
+    // The scene's lighting with this option shown (empty: the asset's own probe applies).
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Gaussian Splat|Variants")
     FHarmonyLightingProbe LightingProbe;
 
     // UHarmonyDataAsset::PointSetId of the splats this option was baked against (invalid: baked before the id existed,
     // only the index range is checked).
-    UPROPERTY()
+    UPROPERTY(VisibleAnywhere, Category = "Gaussian Splat|Variants")
     FGuid PointSetId;
 
+#if WITH_EDITORONLY_DATA
+    // The captures this option was baked from (empty: baked before the record existed).
+    UPROPERTY(VisibleAnywhere, Category = "Gaussian Splat|Variants")
+    FHarmonyVariantProvenance Provenance;
+#endif
 
-    // ---- P11 sections (notes/phase11_variants.md). FormatVersion 0: a P10 option (PointIndices + SHHalf above, and nothing
+    // ---- Sections. FormatVersion 0: a single-section option (PointIndices + SHHalf above, and nothing
     // below). 2: the sections below; each is optional (its point set's Mode is None when absent) and lists its own points.
     // All payloads are byte arrays (bulk-serialised); HarmonyVariantCodec reads them.
     UPROPERTY(VisibleAnywhere, Category = "Gaussian Splat|Variants")
@@ -839,7 +973,7 @@ struct HARMONY_API FHarmonySplatVariantOption
 
     static constexpr int32 HalfsPerPoint = 48;
 
-    // P11: cheap size checks of the sections (the listed indices themselves are checked when the option is decoded).
+    // Cheap size checks of the sections (the listed indices themselves are checked when the option is decoded).
     bool AreSectionsConsistent(int32 NumPoints) const;
 
     bool IsValidFor(int32 NumPoints, const FGuid& AssetPointSetId = FGuid()) const
@@ -890,7 +1024,7 @@ struct HARMONY_API FHarmonySplatVariantSet
     }
 };
 
-// How a fallback mesh shows one variant option (Docs/Dev/SplatToMesh_M4_Variants.md).
+// How a fallback mesh shows one variant option.
 UENUM(BlueprintType)
 enum class EHarmonyFallbackOptionKind : uint8
 {
@@ -965,11 +1099,60 @@ struct HARMONY_API FHarmonyFallbackTierAssets
     UPROPERTY(EditAnywhere, BlueprintReadOnly, Category = "Fallback")
     TArray<FHarmonyFallbackOption> Options;
 
+#if WITH_EDITORONLY_DATA
+    // What the tier's base mesh was built from: the capture, and UHarmonyDataAsset::PointSetId of the splats the asset
+    // held then (another id than the asset's: built from an older splat). Empty and invalid: built before the record existed.
+    UPROPERTY(VisibleAnywhere, Category = "Fallback")
+    FString SourceCaptureName;
+
+    UPROPERTY(VisibleAnywhere, Category = "Fallback")
+    FGuid SourcePointSetId;
+#endif
+
     const FHarmonyFallbackOption* FindOption(FName VariantSet, FName Option) const
     {
         return Options.FindByPredicate([VariantSet, Option](const FHarmonyFallbackOption& O) { return O.VariantSet == VariantSet && O.Option == Option; });
     }
 };
+
+#if WITH_EDITORONLY_DATA
+// Everything a UHarmonyDataAsset records about what it was made from, in one piece: from the asset itself
+// (UHarmonyDataAsset::GetAssetRecord) or from the asset registry tags of its saved package, without loading it
+// (UHarmonyDataAsset::ReadAssetRecordFromTags). Both give the same record for an asset that was not changed since its save.
+struct HARMONY_API FHarmonyAssetRecord
+{
+    struct FVariant
+    {
+        FName Set;
+        FName Option;
+        FName BaseOption;   // the set's
+        FGuid PointSetId;   // the option's: the splats it was baked against
+        FHarmonyVariantProvenance Provenance;
+    };
+
+    struct FFallbackTier
+    {
+        FName Tier;
+        FString SourceCaptureName;
+        FGuid SourcePointSetId;
+    };
+
+    FGuid PointSetId;
+    int32 NumPoints = 0;
+    FHarmonySplatProvenance Provenance;
+
+    // What the asset holds now, whatever Provenance.Lighting says (lighting imported before the record existed has none).
+    bool bHasLightingProbe = false;
+    bool bHasShadowProxy = false;
+    bool bHasReflectionProxy = false;
+
+    // In the asset's order; of sets or options with the same name only the first (as everywhere).
+    TArray<FVariant> Variants;
+
+    // Sorted by tier name.
+    TArray<FFallbackTier> FallbackTiers;
+};
+#endif
 
 UCLASS()
 class HARMONY_API UHarmonyDataAsset : public UPrimaryDataAsset
@@ -977,19 +1160,21 @@ class HARMONY_API UHarmonyDataAsset : public UPrimaryDataAsset
     GENERATED_BODY()
 
 public:
-    UPROPERTY(VisibleAnywhere, Category = "Gaussian Splat")
+    // The splat data. Read-only except Antialiased (every other field is VisibleAnywhere); no reset to default, which
+    // would delete the splats.
+    UPROPERTY(EditAnywhere, Category = "Gaussian Splat", meta = (NoResetToDefault))
     FHarmonyRawData SplatData;
 
-    // Phase 13: the captured scene's lighting (base look), used by UHarmonyLightingComponent. Empty: none was captured.
+    // The captured scene's lighting (base look), used by UHarmonyLightingComponent. Empty: none was captured.
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Lighting")
     FHarmonyLightingProbe LightingProbe;
 
-    // Phase 14: the ground the shadows of things put into the environment fall on (UHarmonyShadowCatcherComponent).
+    // The ground the shadows of things put into the environment fall on (UHarmonyShadowCatcherComponent).
     // Empty: a plane is used.
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Lighting")
     FHarmonyShadowProxy ShadowProxy;
 
-    // Phase 16: the floor's material, for reflecting things put into the environment in it (UHarmonyShadowCatcherComponent,
+    // The floor's material, for reflecting things put into the environment in it (UHarmonyShadowCatcherComponent,
     // Catch Reflections). Empty: no reflections.
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Lighting")
     FHarmonyReflectionProxy ReflectionProxy;
@@ -1007,7 +1192,7 @@ public:
     // has a probe, else the asset's own. Null: no probe.
     const FHarmonyLightingProbe* FindLightingProbe(const TMap<FName, FName>& ActiveVariants) const;
 
-    // P10: configurable variants baked on top of SplatData (sparse appearance deltas). Empty for a plain splat.
+    // Configurable variants baked on top of SplatData (sparse appearance deltas). Empty for a plain splat.
     UPROPERTY(VisibleAnywhere, Category = "Gaussian Splat|Variants")
     TArray<FHarmonySplatVariantSet> VariantSets;
 
@@ -1016,13 +1201,35 @@ public:
         return VariantSets.FindByPredicate([SetName](const FHarmonySplatVariantSet& S) { return S.Name == SetName; });
     }
 
-    // P10: identifies SplatData's point set (count and order). Variant options record it when baked and are ignored when it
+    // Identifies SplatData's point set (count and order). Variant options record it when baked and are ignored when it
     // no longer matches. Changed by OnSplatDataReplaced; kept by RemapVariantPoints.
     UPROPERTY(VisibleAnywhere, AdvancedDisplay, Category = "Gaussian Splat|Variants")
     FGuid PointSetId;
 
+#if WITH_EDITORONLY_DATA
+    // What SplatData was trained from, and what the lighting above was imported from (Provenance.Lighting). Empty: no
+    // record (trained before records existed, imported from a PLY, decimated). Variant options and fallback tiers carry
+    // their own records.
+    UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Provenance")
+    FHarmonySplatProvenance Provenance;
+
+    // Sets the training record (every field of Provenance except Lighting) and keeps Provenance.Lighting: whoever trains
+    // the splats knows nothing about the lighting on the asset, which only an import or a clear changes.
+    void SetTrainingProvenance(const FHarmonySplatProvenance& Training);
+
+    FHarmonyAssetRecord GetAssetRecord() const;
+
+    // The record as GetAssetRegistryTags wrote it into AssetData. False (OutRecord empty) when AssetData has no record
+    // tags: it describes a package file saved by a build without them, or cooked, or is not a Harmony asset. That is "not
+    // known", not "no record": only the asset itself tells what it holds then. The asset registry's own asset data for such
+    // a package gains the tags once the asset has been loaded in this editor session (see GetAssetRegistryTags).
+    static bool ReadAssetRecordFromTags(const FAssetData& AssetData, FHarmonyAssetRecord& OutRecord);
+#endif
+
     // Call after SplatData is replaced by other splats (retrained, decimated, reimported): a new PointSetId, and the variant
-    // sets - baked for the old splats - are removed (logged with Why).
+    // sets - baked for the old splats - are removed (logged with Why). Provenance is emptied except its Lighting (the
+    // lighting is still what it was; its SplatPointSetId says it is from older splats): a caller that knows what the new
+    // splats were made from sets Provenance after this call.
     void OnSplatDataReplaced(const TCHAR* Why);
 
     // Call after SplatData's points are reordered (not changed): NewIndexOfOld[old point index] = new index. Keeps every
@@ -1043,6 +1250,13 @@ public:
     // Exposes key splat metadata (point count, encoding, data size) as Asset Registry tags so they
     // appear immediately in the Content Browser hover tooltip for all assets — including ones created
     // in-session via duplication, which have not yet been scanned from disk by the Asset Registry.
+    // In the editor (not when cooking) also the asset record, so that the capture state function can read it without
+    // loading the asset: HarmonyRecordVersion, HarmonyPointSetId, HarmonyProvenanceSource, HarmonyTrainingHash,
+    // HarmonyTrainedAtUtc, HarmonyProvenance, HarmonyLighting, HarmonyFallback, HarmonyVariantKeys (formats: the .cpp).
+    // Read a loaded asset directly (GetAssetRecord). What asset data describes depends on where it comes from: read from the
+    // file (IAssetRegistry::LoadPackageRegistryData), the package as it was saved; from the registry, the saved package
+    // only until the asset is first loaded in the session, and from then on the asset as it was when loaded or last saved
+    // (the registry takes its tags from the loaded object, so a package saved without record tags has them there).
     virtual void GetAssetRegistryTags(FAssetRegistryTagsContext Context) const override;
     //~ End UObject interface
 

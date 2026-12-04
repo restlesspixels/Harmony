@@ -1,6 +1,12 @@
 {
   "Classes": [
     "HarmonyCaptureJobSubsystem",
+    "HarmonyCaptureJobTestListener",
+    "HarmonyCaptureStateLibrary",
+    "HarmonySplatPlacementLibrary",
+    "HarmonyStateTextLibrary",
+    "HarmonyTestVariantSource",
+    "HarmonyTrainingBudgetLibrary",
     "HarmonyTrainingEditorDepthLibrary",
     "HarmonyTrainingEditorLibrary",
     "HarmonyTrainingEditorSubsystem",
@@ -8,16 +14,63 @@
     "HarmonyTrainingSettings"
   ],
   "Structs": [
+    "HarmonyActionEstimate",
+    "HarmonyActionState",
+    "HarmonyAssetVariant",
+    "HarmonyCaptureFolderState",
+    "HarmonyCaptureJobGroup",
+    "HarmonyCaptureJobStatus",
+    "HarmonyCaptureJobStepInfo",
+    "HarmonyCaptureLiveProgress",
+    "HarmonyCaptureState",
+    "HarmonyDatasetCheck",
+    "HarmonyExcludedActorState",
+    "HarmonyFolderBakeEntry",
+    "HarmonyFolderTiming",
+    "HarmonyFolderTrainingEntry",
+    "HarmonyItemState",
+    "HarmonyLiveProgress",
+    "HarmonyOutputState",
+    "HarmonyPruneDecision",
+    "HarmonyRigState",
+    "HarmonyRunRecord",
+    "HarmonyRunRecordStep",
+    "HarmonySavedTrainingState",
+    "HarmonySplatRecord",
+    "HarmonySplatRecordFallbackTier",
+    "HarmonySplatRecordVariant",
+    "HarmonyStateMessage",
+    "HarmonyStepState",
     "HarmonyTrainingCaptureResult",
     "HarmonyTrainingRequest",
-    "HarmonyTrainingStatus"
+    "HarmonyTrainingStatus",
+    "HarmonyVariantKey",
+    "HarmonyVariantSetPlan",
+    "HarmonyVariantState",
+    "HarmonyVolumeState"
   ],
   "Enums": [
+    "EHarmonyCaptureJobKind",
+    "EHarmonyCaptureJobPhase",
+    "EHarmonyCapturePart",
+    "EHarmonyCaptureSource",
+    "EHarmonyItemStatus",
+    "EHarmonyJobStepState",
+    "EHarmonyMessageSeverity",
+    "EHarmonyPruneFate",
+    "EHarmonyRunState",
+    "EHarmonyStep",
     "EHarmonyTrainingCacheMode",
-    "EHarmonyTrainingInitMode"
+    "EHarmonyTrainingInitMode",
+    "EHarmonyVariantSetPlan"
   ],
   "Delegates": [
+    "HarmonyCaptureJobChanged__DelegateSignature",
+    "HarmonyCaptureJobFinished__DelegateSignature",
+    "HarmonyCaptureJobRefused__DelegateSignature",
     "OnHarmonyTrainingFinished__DelegateSignature"
   ],
-  "ScriptNames": {}
+  "ScriptNames": {
+    "HarmonyVariantSetPlanKind": "EHarmonyVariantSetPlan"
+  }
 }

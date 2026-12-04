@@ -8,10 +8,11 @@
 #include "HarmonyFallbackLibrary.generated.h"
 
 class AActor;
+class AHarmonyCaptureRig;
 class UHarmonyDataAsset;
 
 /**
- * Entry points of the native fallback-mesh builder (Docs/Dev/SplatToMesh_M3_NativePort.md).
+ * Entry points of the native fallback-mesh builder.
  * Python: unreal.HarmonyFallbackLibrary.build_fallback_from_cache(cache, settings, "/Env_X/FallbackMesh/Native")
  */
 UCLASS()
@@ -30,7 +31,7 @@ public:
 	static FString BuildFallbackFromCache(const FString& Cache, const FHarmonyFallbackSettings& Settings, const FString& OutputPackagePath);
 
 	/**
-	 * Builds variant options on top of a base fallback (Docs/Dev/SplatToMesh_M4_Variants.md). BaseCache is the capture the
+	 * Builds variant options on top of a base fallback. BaseCache is the capture the
 	 * base was built from, BaseOutputPackagePath the folder BuildFallbackFromCache wrote it to (it must hold
 	 * SM_<name>_Fallback_<tier> of every tier in Settings). Every option's capture must have the base's poses. Per option
 	 * the depth is compared with the base's: where nothing moved, the base meshes and UVs are kept and only the atlas
@@ -61,7 +62,33 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Harmony|Fallback")
 	static FString ApplyFallbackOption(AActor* Actor, UHarmonyDataAsset* Asset, FName VariantSet, FName Option);
 
-	/** The default settings (the M1 recipe with the cubemap floor), for scripts that only change a few fields. */
+	/** The default settings (the default recipe with the cubemap floor), for scripts that only change a few fields. */
 	UFUNCTION(BlueprintPure, Category = "Harmony|Fallback")
 	static FHarmonyFallbackSettings GetDefaultFallbackSettings();
+
+	/**
+	 * Editor mode M6 (stage 6A, Docs/Refinement/harmony-editor-mode-m6-design.md 2.1): builds the mesh fallback of a capture
+	 * rig, the one function behind the rig's "Build Fallback Mesh From Last Capture", the panel's Build mesh and scripts.
+	 * Checks first (CheckBuildFallbackForRig) and refuses with its sentence. Then: the rig's newest base capture
+	 * (FindLastBaseCapture, as Retrain From Last Capture finds it), built with the project's fallback settings next to the
+	 * rig's splat asset and linked on it; then the rig's variant options whose captures are in the dataset cache and not
+	 * older than the base (BuildFallbackOptions). The captures it reads are pinned while it builds. Shows the toast ("Harmony
+	 * fallback meshes built", or the reason). Blocking, game thread, minutes: bShowProgress shows the editor's progress
+	 * window meanwhile. Returns "OK: ..." or "ERROR: <a plain sentence>".
+	 */
+	UFUNCTION(BlueprintCallable, Category = "Harmony|Fallback")
+	static FString BuildFallbackForRig(AHarmonyCaptureRig* Rig, bool bShowProgress = true);
+
+	/**
+	 * Whether BuildFallbackForRig can run for Rig now: "" when it can, else the first refusal as a plain sentence, in this
+	 * order: no rig; a capture or training running; no base capture; a capture without depth images; the splat asset doesn't
+	 * exist; its file is read-only. Reads files only (no asset is loaded). Game thread.
+	 */
+	UFUNCTION(BlueprintPure, Category = "Harmony|Fallback")
+	static FString CheckBuildFallbackForRig(const AHarmonyCaptureRig* Rig);
+
+	/** Tests only: BuildFallbackForRig calls Runner (base capture, option captures) in place of BuildFallbackFromCache and
+	    BuildFallbackOptions, with everything around them (the check, the lookups, the pins, the toast) as it is. Runner's
+	    return is BuildFallbackForRig's. An unset function puts the builder back. */
+	static void SetBuildRunnerForTest(TFunction<FString(const FString& Cache, const TArray<FHarmonyFallbackOptionSource>& Options)> Runner);
 };

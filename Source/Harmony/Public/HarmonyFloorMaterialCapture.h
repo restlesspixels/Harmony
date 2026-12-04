@@ -4,7 +4,7 @@
 
 class FRenderTarget;
 
-// Phase 16 (notes/phase16_floor_reflections.md): a scene capture whose target is registered here gets the GBuffer's
+// A scene capture whose target is registered here gets the GBuffer's
 // material in its scene colour instead of the lit scene: R roughness, G specular, B metallic, A 1 where a lit surface is
 // (0: nothing, or an unlit surface). Capture with SCS_SceneColorHDR into a float target, translucency, fog and
 // atmosphere off. The floor reflection bake of HarmonyTrainingEditor uses it (the engine's buffer visualisation

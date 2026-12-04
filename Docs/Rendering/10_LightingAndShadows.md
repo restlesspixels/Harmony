@@ -181,7 +181,7 @@ The margin is deliberately small. Only the floor right under and beside the obje
 | Harmony Shadow Catcher | **Refresh Casters** | Searches the level again for actors with the **Caster Tag**. Call it after spawning or tagging a caster at runtime. The **Casters** list needs no refresh. |
 | Harmony Shadow Catcher | **Update Shadows** | Re-evaluates the shadow captures now. It normally runs by itself every frame. |
 
-The settings in the tables above can also be read and written from Blueprint.
+The settings in the tables above can also be read and written from Blueprint. **Intensity Scale**, **Contact Strength**, **Sun Strength** and **Reflection Strength** can also be keyed in Sequencer (**+ Track** on the component), for example to bring a reflection up during a shot.
 
 ---
 

@@ -21,13 +21,16 @@
     "HarmonyFallbackOption",
     "HarmonyFallbackTierAssets",
     "HarmonyLightingProbe",
+    "HarmonyLightingProvenance",
     "HarmonyProxyRenderTargetSet",
     "HarmonyRawData",
     "HarmonyReflectionProxy",
     "HarmonyShadowProxy",
+    "HarmonySplatProvenance",
     "HarmonySplatVariantOption",
     "HarmonySplatVariantSet",
     "HarmonyVariantPointSet",
+    "HarmonyVariantProvenance",
     "HarmonyVariantSHBand"
   ],
   "Enums": [

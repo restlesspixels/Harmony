@@ -25,9 +25,44 @@ In the rig's **Details** panel, under **Camera Locations**:
 | Setting | What it does |
 |---|---|
 | **Include Bounds** | A list of boxes that hold camera positions, drawn green. Each has a **Location** (relative to the rig) and a **Box Extent** (half size, in cm) under **Shape**. Boxes can be rotated. |
-| **Exclude Bounds** | A list of boxes where no camera is placed, drawn red. Use them to keep cameras out of a pillar, a wall or the space a car occupies. |
+| **Exclude Bounds** | A list of boxes where no camera is placed, drawn red. Use them to keep cameras out of a pillar, a wall or the space your Unreal geometry will occupy. A rotated exclude box keeps cameras out of its own rotated shape. |
 | **Show Camera Sample Markers** | Shows each camera position as a small green cube. |
-| **Generate Camera Samples** (button) | Rebuilds the camera positions. This also happens automatically when you edit the rig. |
+| **Generate Camera Samples** (button) | Rebuilds the camera positions. This also happens automatically when you edit the rig, add or remove a box, or move a box. |
+
+### Moving and editing boxes
+
+Select a box in the viewport (click its outline) or in the rig's component list, then move, rotate or scale it with the usual transform gizmo. The box keeps its new place: its **Location** follows the gizmo, and the camera positions are rebuilt once when you release the gizmo. The move, the new **Location** and the rebuilt cameras are one undo step.
+
+The same holds for a box's own **Details** (**Location**, **Box Extent**, the transform), for boxes added to or removed from **Include Bounds** and **Exclude Bounds**, and for a box deleted from the component list: the camera positions follow, and undo brings back the box and its cameras together. When you drag a value in the **Details** (a slider or a number box), the box moves as you drag and the camera positions are rebuilt once when you let go, as with the gizmo. Moving the whole rig moves its boxes and cameras with it and rebuilds nothing.
+
+A few rules worth knowing:
+
+- **Rotated exclude boxes.** An exclude box that is turned in the world (by its own rotation or the rig's, at any angle other than 0, 90, 180 or 270 degrees) keeps cameras out of its own rotated shape. An exclude box whose sides line up with the world's axes keeps exactly the test it always had, so those rigs place their cameras exactly as before. A rig saved with a turned exclude box gains camera positions in the corners between the box and its square outline the next time its cameras are rebuilt; captures made before then report the camera layout as changed, which is accurate.
+- **No include box, no cameras.** With every include box removed, the rig has no camera positions (all patterns) and a capture is refused with a clear reason. Custom views still count.
+- **Levels saved with a box moved away from its Location.** The cameras of such a level were placed from the box's **Location**, so the next rig edit puts the box back there. Move it again with the gizmo to keep the new place.
+
+### Editing boxes from Python or Blueprint
+
+The rig has one function per box edit. Each is one undo step in the editor and rebuilds the camera positions. Locations and rotations are relative to the rig, like a box's **Location**; convert a world point with the rig's `get_actor_transform().inverse_transform_position(...)`.
+
+| Function | What it does |
+|---|---|
+| `add_capture_volume(exclude, location, extent, rotation)` | Adds an include box (`exclude` False) or an exclude box, named `HarmonyVolume_<n>`, and returns it. `extent` is the half size in cm. |
+| `remove_capture_volume(box)` | Deletes one of the rig's boxes. |
+| `set_capture_volume_excluded(box, exclude)` | Turns an include box into an exclude box or back, keeping its place, size and rotation. It moves to the end of the other list. |
+| `set_capture_volume_transform(box, location, rotation, extent)` | Places, turns and sizes a box. |
+| `get_capture_volumes()` | Every box with its size, place, rotation and, for an include box, the camera positions and shots it holds. |
+| `get_camera_placement_count()` | How many times the rig has rebuilt its camera positions since it was loaded (to check that an edit rebuilt them once). |
+
+To move a box from a script, use `set_capture_volume_transform`, or `box.set_editor_property("relative_location", ...)`. A plain `box.set_relative_location(...)` calls no editor hook: the box's **Location** is not updated, and the next rig edit puts the box back.
+
+```python
+import unreal
+rig = unreal.get_editor_subsystem(unreal.EditorActorSubsystem).get_selected_level_actors()[0]
+area = rig.add_capture_volume(False, unreal.Vector(0, 1200, 145), unreal.Vector(400, 400, 125), unreal.Rotator(0, 0, 0))
+for volume in rig.get_capture_volumes():
+    print(volume.box.get_name(), volume.exclude, volume.positions, volume.shots)
+```
 
 ![The Camera Locations category of the rig's Details panel](../Images/baking/rig-details-camera-locations.png)
 
@@ -57,6 +92,7 @@ Under **Camera Locations**:
 | Setting | Default | What it does |
 |---|---|---|
 | **Rows Per Axis** | 9, 9, 5 | Rows along the box's X, Y and Z. 3 gives one row on each face and one in the middle. Resizing the box changes the spacing, not the count. |
+| **Row Spacing** | 0, 0, 0 | One row every this many cm along an axis, so every box gets the same density whatever its size: a large box gets more rows, a small one fewer. An axis left at 0 uses **Rows Per Axis**. Use it when the view area is several boxes of different sizes, such as one per room. |
 | **Row Jitter** | 1.0 | How far a position may move from its row point: 0 is a regular grid, 1 is anywhere in its cell. Positions never leave the box. |
 | **Random Seed** | 1 | Seed for the jitter and the starting angles. The same seed and settings always give the same cameras. Variant captures rely on this, so do not change it between a base capture and its variants. |
 | **Avoid Geometry** | On | A position that would sit inside scene geometry is drawn again within its cell, and dropped if no free spot is found. |
@@ -82,6 +118,8 @@ Under **Camera Rotation**:
 If positions were removed it adds, for example, `; 12 cells dropped (geometry or exclude boxes)`. The time estimate assumes about 0.56 seconds a shot, measured at resolution 1024 with 8 temporal samples on an RTX 3090-class GPU. Treat it as a guide.
 
 As a reference, a showroom with one 16 x 16 x 2.5 m box and the default 9, 9, 5 rows gives roughly 4,300 shots. That has been enough for a clean result. To shorten a capture, lower **Rows Per Axis** first.
+
+**Covering a whole building.** Give each room or floor its own include box, set **Row Spacing**, and keep a smaller box over the area people look at most for extra density there. For example, Env_Showroom uses a hall box (58 x 20 m, 0.4 to 4.6 m high), a box for the offices under the mezzanine, one for the mezzanine, and the 16 x 16 m stage box, at a spacing of 400, 400, 200: 500 positions and about 4,200 shots. Cameras only learn what they see: a room with no box gives a poor splat and a mesh with holes there.
 
 ### Grid
 
@@ -111,40 +149,41 @@ Under **Camera Shot**, drag **Shot Index** to step through every pose. Pilot the
 
 Look for cameras inside walls or furniture, and for cameras pressed against a surface. Fix them with an exclude box or by resizing the include box.
 
-## Custom views
+## Added views
 
-Pattern cameras cover the view area evenly. A custom view adds extra training data for one viewpoint that matters, such as the hero shot of a marketing camera or a spot the pattern covers thinly.
+Pattern cameras cover the view area evenly. When the trained splat still looks wrong from somewhere (a corner the pattern covers thinly, the hero shot of a marketing camera), add a view there and train it in. You don't need to capture or train the whole scene again.
 
-![The Custom Views category](../Images/baking/rig-details-custom-views.png)
+1. In the Harmony panel's **Capture** step, move the level viewport to where the splat looks wrong and press **Add view**. The view is exactly what the viewport shows: where the camera is and where it looks. Add as many as you need.
+2. In the **Generate** step, press **Train added views**. Harmony renders the new views, then trains the splat on from itself for **Added Views Training Steps** (10,000 by default). It uses the last capture plus the new views, weighted up so a few views count among hundreds. The rest of the splat stays as it was.
 
-To add one: move the level viewport to the view you want, select the rig, and under **Custom Views** press **Capture Current View**. Each entry has:
+By default a view uses the rig's field of view, like every other shot. Tick **Use viewport FOV** beside **Add view** to keep the viewport's field of view instead, for example zoomed in on close detail.
+
+Added views are saved with the level, on the rig under **Custom Views > Added Views**. Each entry has:
 
 | Setting | Default | What it does |
 |---|---|---|
-| **Label** | | A name for your own reference. |
+| **Label** | View *n* | A name for your own reference. |
 | **Enabled** | On | Untick to leave the view out without deleting it. |
 | **Location**, **Rotation** | | The camera pose in world space. |
-| **Cluster Size** | 8 | Extra cameras on a ring around the view, all aimed at the same point. A single viewpoint gives the trainer no parallax, so the ring is what makes the view useful. 0 means the view alone. |
-| **Cluster Radius** | 30 cm | Radius of that ring. |
-| **Focus Distance** | 400 cm | How far in front of the view the ring cameras aim. Set it to the distance of the subject. |
+| **FOV** | Off (the rig's) | Tick to give the view its own horizontal field of view. |
+| **Trained** | | Read-only. The view is in the splat. A new view isn't, and nor is any view after **Train** or **Retrain**, which train from the capture alone. |
 
-Each enabled custom view adds 1 + **Cluster Size** shots after the pattern shots.
+A capture of the pattern leaves the added views out, so adding one never marks the capture as out of date. A job that trains the splat (**Train**, **Retrain**, **Capture, train and bake**) trains the enabled added views into it straight after: it renders them, trains them in, then bakes the variant options. **Train added views** on its own is for views you add later.
 
-**Example.** A configurator has a fixed "front three-quarter" camera 5 m from the car. Fly the viewport to that camera, press **Capture Current View**, set **Focus Distance** to 500. The capture gains 9 shots concentrated on exactly that view.
-
-**Shot Set** chooses which shots the rig captures:
-
-| Shot Set | Captures |
-|---|---|
-| **All** | The pattern shots, then every custom view. The normal choice. |
-| **Samples Only** | The pattern shots only. |
-| **Custom Views Only** | The custom views only. |
-
-**Custom Views Only** is meant for refining an existing splat with a few new views, which is currently a Python-only workflow (see [Automation](08_Automation.md#refining-with-custom-views)). Do not press **Capture and Train** with it selected: you would train a splat from a handful of views. A **Custom Views Only** capture is also stored as the level's newest base capture, so switch back to **All** and capture again before using **Retrain From Last Capture**.
+You can also add a view from the rig's Details panel: move the viewport and press **Add Current View** under **Custom Views**. The advanced **Cluster Size**, **Cluster Radius** and **Focus Distance** settings add a ring of extra cameras around a view. They default to 0, the view alone.
 
 ## Exclusions
 
-Some things in the level should not end up in the splat. The usual case is the object you will add back as a real mesh, such as the car in a configurator.
+Some things in the level should not end up in the splat: content you will keep as real Unreal geometry, and things that move while the capture renders. There are two ways to leave them out, and they differ in what happens to their shadows and reflections.
+
+| | Hide for the capture | Exclude |
+|---|---|---|
+| How | **Actor Hidden In Game** on the actor (the capture renders a Play In Editor copy of the level) | **Excluded Actors** or the `HarmonyExclude` tag, below |
+| In the render | Not drawn: no shadow, no reflection | Drawn, then masked out of training |
+| Where it stood | Trained: a clean floor | A gap, with its shadow and reflection baked around it |
+| Use it for | Content you put back as live geometry, whose shadow and reflection Harmony then draws (see [Lighting and shadows](../Rendering/10_LightingAndShadows.md)) | Things that move during the capture, such as foliage in wind or animated props |
+
+For content you put back as live geometry, hide it. If it stays in the render, its shadow and floor reflection are baked into the splat, and once the live geometry is back they are drawn twice, or no longer match after it changes or moves. Turn **Actor Hidden In Game** off again after the bake.
 
 ![The Training category with excluded actors and capture radius](../Images/baking/rig-details-training.png)
 
@@ -155,14 +194,14 @@ Under **Training**:
 | **Excluded Actors** | Empty | Actors that are never trained. |
 | **Exclude Actor Tag** | `HarmonyExclude` | Any actor with this tag is excluded too. Clear the field to ignore tags. |
 
-For an excluded actor, every pixel that shows it is left out of training, no starting points are placed on it, and splats that drift into its bounds are removed. The pixels are ignored instead of being treated as empty, so other views are not pushed to "see through" the object. The lighting probe hides excluded actors as well, so the car does not appear in the lighting that will later light the car.
+From Python or Blueprint, `add_excluded_actors(actors)` adds actors to the list (it skips the rig and actors already listed), `include_actor_in_splat(actor)` puts an actor back in the splat in one undo step whichever way it was excluded (it leaves the list and loses the tag), and `remove_excluded_actor(actor)` takes it off the list only (`None` removes empty entries).
 
-Hiding the actor in the level is not the same thing. A hidden car leaves the floor under it visible and trained, which may be what you want for a clean floor. An excluded car stays in the render, casts its shadows and reflections into the scene, and is cut out of the result.
+For an excluded actor, every pixel that shows it is left out of training, no starting points are placed on it, and splats that drift into its bounds are removed. The pixels are ignored instead of being treated as empty, so other views are not pushed to "see through" the object. The lighting probe hides excluded actors as well, so they do not appear in the recorded lighting.
 
 **Examples**
 
-- *Configurator car:* add the car actor to **Excluded Actors**. The splat has a clean gap where the real car mesh will go.
-- *Several props on a stand:* give each the actor tag `HarmonyExclude` instead of listing them one by one.
+- *A display piece you will add back as live geometry:* turn on **Actor Hidden In Game** for the capture rather than excluding it. The floor under it trains clean, and the Shadow Catcher draws its shadow and reflection once it is back.
+- *Props that sway or animate during the capture:* give each the actor tag `HarmonyExclude` instead of listing them one by one.
 
 ## Capture radius
 
@@ -214,7 +253,7 @@ Also under **Capture**:
 
 ![The Capture category with its settings and buttons](../Images/baking/rig-details-capture.png)
 
-The remaining **Capture** settings are covered where they apply: training in [Capture and Train](03_CaptureAndTrain.md), lighting in [Lighting Capture](06_LightingCapture.md) and variants in [Variants](05_Variants.md).
+The remaining **Capture** settings are covered where they apply: training in [Capture and Train](03_CaptureAndTrain.md), lighting in [Lighting Capture](06_LightingCapture.md), variants in [Variants](05_Variants.md) and the **Working Directory** in [Dataset Cache](04_DatasetCache.md#where-it-lives).
 
 ## Good to know
 

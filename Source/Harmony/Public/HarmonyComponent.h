@@ -70,13 +70,23 @@ public:
 
     // Multiplies the final splat alpha for this Harmony actor after preprocess opacity is evaluated.
     // Values above 1 make the actor denser; values below 1 make it more transparent.
-    UPROPERTY(EditAnywhere, Category="Gaussian Splat", meta=(ClampMin="0.0", UIMin="0.0", UIMax="4.0"))
+    // Interp: keyable in Sequencer (the renderer reads it every frame).
+    UPROPERTY(EditAnywhere, Interp, BlueprintReadWrite, BlueprintSetter=SetOpacityScale, Category="Gaussian Splat", meta=(ClampMin="0.0", UIMin="0.0", UIMax="4.0"))
     float OpacityScale = 1.0f;
 
     // Multiplies the projected splat size for this Harmony actor.
     // Values above 1 make splats larger on screen; values below 1 make them smaller.
-    UPROPERTY(EditAnywhere, Category="Gaussian Splat", meta=(ClampMin="0.0", UIMin="0.0", UIMax="4.0"))
+    // Interp: keyable in Sequencer, e.g. to grow a scene from separate splats (the renderer reads it every frame).
+    UPROPERTY(EditAnywhere, Interp, BlueprintReadWrite, BlueprintSetter=SetSplatScale, Category="Gaussian Splat", meta=(ClampMin="0.0", UIMin="0.0", UIMax="4.0"))
     float SplatScale = 1.0f;
+
+    // Sets Opacity Scale (clamped to 0 or more). Sequencer's property track also calls this.
+    UFUNCTION(BlueprintSetter)
+    void SetOpacityScale(float NewOpacityScale) { OpacityScale = FMath::Max(NewOpacityScale, 0.0f); }
+
+    // Sets Splat Scale (clamped to 0 or more). Sequencer's property track also calls this.
+    UFUNCTION(BlueprintSetter)
+    void SetSplatScale(float NewSplatScale) { SplatScale = FMath::Max(NewSplatScale, 0.0f); }
 
     UPROPERTY(EditAnywhere, Category="Gaussian Splat", meta=(DisplayName="Near Fade"))
     FHarmonyAlphaFadeSettings AlphaFadeSettings;
@@ -90,7 +100,7 @@ public:
     UPROPERTY(EditAnywhere, Category="Gaussian Splat", meta=(DisplayName="Write Depth To Scene", ToolTip="Write this component's representative splat depth after standard translucency, before depth-driven post effects such as DOF and TSR."))
     bool bWriteDepthToScene = true;
 
-    // P10 configurable variants: the option shown per variant set of the asset (set name -> option name). A set that is not
+    // The option shown per variant set of the asset (set name -> option name). A set that is not
     // listed, or lists its base option or an unknown option, shows the base splats. Edit here, call SetVariant (Blueprint,
     // or a Variant Manager Function Caller), or let a variant source drive it.
     // Not shown in the details panel: the Variants dropdowns (VariantSelection) edit it.
@@ -107,6 +117,17 @@ public:
     // the asset has no such set or option (the selection is still stored, so it applies once a matching asset is set).
     UFUNCTION(BlueprintCallable, Category="Gaussian Splat|Variants")
     bool SetVariant(FName SetName, FName OptionName);
+
+    // The option shown for the asset's first variant set, by index: 0 is the base option, 1, 2, ... the others in the
+    // order the Variants dropdown lists them. Keyable in Sequencer (an integer track), so a cinematic can switch looks:
+    // each change fades with the Variants section's Transition Duration. Mirrors the dropdown when that is used instead.
+    UPROPERTY(Interp, BlueprintReadWrite, BlueprintSetter=SetSequencerVariant, AdvancedDisplay, Category="Gaussian Splat|Variants", meta=(DisplayName="Sequencer Variant", ClampMin="0", UIMin="0", UIMax="31"))
+    int32 SequencerVariant = 0;
+
+    // Shows option VariantIndex of the first variant set (see SequencerVariant). Sequencer's integer track calls this every
+    // frame; it only switches when the shown option differs, so a held key never restarts a fade.
+    UFUNCTION(BlueprintSetter)
+    void SetSequencerVariant(int32 VariantIndex);
 
     // SetVariant with its own transition time for this switch (seconds; 0: at once) instead of the Variants section's
     // Transition Duration.

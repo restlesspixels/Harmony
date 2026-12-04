@@ -37,7 +37,7 @@ If your splat is scenery only and nothing lit will be placed in it, you can turn
 
 The probe is rendered from the rig's origin plus **Lighting Probe Height**, looking in every direction.
 
-- **Capture rigs and excluded actors are hidden** for the probe. If you [excluded](02_CaptureRig.md#exclusions) the car, it does not appear in the lighting that later lights the car.
+- **Capture rigs, excluded actors and actors hidden in game are left out** of the probe. Content you [left out of the capture](02_CaptureRig.md#exclusions) to keep as Unreal geometry does not appear in the lighting that later lights it.
 - **It records scene light before exposure**, together with the exposure the views were rendered at. That is what lets a lit mesh come out at the same brightness as the splat.
 - **The sun is handled separately.** Its disc is too bright to keep in an image without artefacts, so its direction and strength are stored with the probe and the Harmony Actor can light the level with a matching directional light.
 - **The probe point must be in open space.** If it is inside or boxed in by geometry, the Output Log shows a warning that the probe point is inside geometry. Move the rig or change **Lighting Probe Height**.

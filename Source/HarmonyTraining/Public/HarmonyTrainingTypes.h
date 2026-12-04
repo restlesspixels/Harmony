@@ -52,6 +52,58 @@ namespace HarmonyTraining
 	    (32 threads, ceil(N/32) groups, not wrapped) has the same bound. */
 	constexpr int32 MaxSplats = 65535 * 32;
 
+	/** cap_max when the options don't set one (the MCMC default of the trainer's options, which reads this constant). */
+	constexpr int32 DefaultCapMax = 1000000;
+
+	/** One per-splat buffer of a training step: its element size and its elements per splat row. */
+	struct FStepSplatBuffer
+	{
+		uint32 BytesPerElement;
+		uint32 ElementsPerSplat;
+	};
+
+	/** The per-splat buffers one training step allocates at N rows: the forward's (AddForwardRasterPasses,
+	    HarmonyTrainingForward.cpp) and the raster backward's gradients (AddRasterizeBackwardPasses,
+	    HarmonyTrainingBackward.cpp), for those allocations to size the buffers from. EstimateTrainingStateBytes adds up
+	    All, so a per-splat buffer added or resized there must be added or resized here. */
+	namespace StepSplatBuffers
+	{
+		inline constexpr FStepSplatBuffer Radii{ sizeof(int32), 1 };
+		inline constexpr FStepSplatBuffer TilesTouched{ sizeof(int32), 1 };
+		inline constexpr FStepSplatBuffer RectTileSpace{ sizeof(int32), 2 };
+		inline constexpr FStepSplatBuffer XyVs{ 2 * sizeof(float), 1 };
+		inline constexpr FStepSplatBuffer Depths{ sizeof(float), 1 };
+		inline constexpr FStepSplatBuffer InvCovVsOpacity{ 4 * sizeof(float), 1 };
+		inline constexpr FStepSplatBuffer Rgb{ sizeof(float), 3 };
+		inline constexpr FStepSplatBuffer IndexBufferOffset{ sizeof(int32), 1 };
+		inline constexpr FStepSplatBuffer VXyVs{ sizeof(uint32), 2 };
+		inline constexpr FStepSplatBuffer VInvCovVsOpacity{ sizeof(uint32), 4 };
+		inline constexpr FStepSplatBuffer VRgb{ sizeof(uint32), 3 };
+
+		inline constexpr FStepSplatBuffer All[] =
+		{
+			Radii, TilesTouched, RectTileSpace, XyVs, Depths, InvCovVsOpacity, Rgb, IndexBufferOffset, VXyVs, VInvCovVsOpacity, VRgb
+		};
+
+		/** Bytes per splat row of all of them. */
+		constexpr int64 BytesPerSplat()
+		{
+			int64 Bytes = 0;
+			for (const FStepSplatBuffer& Buffer : All)
+			{
+				Bytes += static_cast<int64>(Buffer.BytesPerElement) * Buffer.ElementsPerSplat;
+			}
+			return Bytes;
+		}
+	}
+
+	/** Bytes the training holds per run for a state of Capacity rows: the nine persistent buffers InitGPUState allocates
+	    (parameters and Adam moments, NumSHFloat4 for the SH rows) plus the per-splat buffers of one step
+	    (StepSplatBuffers). Images and the sort's intersection buffers are not counted. 0 for a capacity of 0 or less; a
+	    capacity above MaxSplats (which the trainer refuses) is estimated at MaxSplats. (M3 design 2.1.5;
+	    HarmonyTrainingGPUState.cpp, beside the allocation it describes.) */
+	HARMONYTRAINING_API int64 EstimateTrainingStateBytes(int32 Capacity);
+
 	/** Number of float4 elements of the reordered SH buffer (and of each SH Adam moment buffer) for N splats. */
 	inline int32 NumSHFloat4(int32 NumSplats)
 	{
@@ -65,7 +117,7 @@ namespace HarmonyTraining
 	HARMONYTRAINING_API bool LoadColmapText(const FString& SparseDir, int32 Downscale, TArray<FHarmonyTrainingCamera>& Out, FString& OutError);
 
 	/** COLMAP qvec (w,x,y,z, normalised here) + tvec -> world-to-camera FMatrix44f with M[r][c] = W2C(r,c), computed in
-	    double and cast to float per element. Exactly the matrix LoadColmapText builds (CONTRACT_P4 P0). */
+	    double and cast to float per element. Exactly the matrix LoadColmapText builds. */
 	HARMONYTRAINING_API FMatrix44f MakeWorldToCameraColmap(double Qw, double Qx, double Qy, double Qz, double Tx, double Ty, double Tz);
 
 	/** The 4 splat input buffers registered in a graph. */
@@ -88,7 +140,7 @@ namespace HarmonyTraining
 		uint32 TileBits = 0;
 		uint32 DepthBits = 0;
 
-		// Phase 2: the forward's per-splat buffers and the sort result, for the backward passes.
+		// The forward's per-splat buffers and the sort result, for the backward passes.
 		FRDGBufferRef XyVs = nullptr;             // StructuredBuffer<float2> N
 		FRDGBufferRef InvCovVsOpacity = nullptr;  // StructuredBuffer<float4> N
 		FRDGBufferRef Rgb = nullptr;              // StructuredBuffer<float>  3N
@@ -124,13 +176,13 @@ namespace HarmonyTraining
 
 	/**
 	 * True when every HarmonyTraining global shader is compiled for the given platform; lists the missing ones otherwise.
-	 * The Phase 2 (training) shaders compile for SM6 PC platforms only (CONTRACT_P2.md D3); bIncludeTraining = false
+	 * The Phase 2 (training) shaders compile for SM6 PC platforms only; bIncludeTraining = false
 	 * checks the Phase 1 forward shaders only (for forward-only callers on an SM5 RHI).
 	 */
 	HARMONYTRAINING_API bool AreShadersAvailable(EShaderPlatform Platform, FString& OutMissing, bool bIncludeTraining = true);
 
 	// ================================================================================================================
-	// Phase 2 (CONTRACT_P2.md section 4). All RDG functions: render thread only.
+	// Phase 2. All RDG functions: render thread only.
 	// ================================================================================================================
 
 	// ---- loss ----
@@ -159,7 +211,7 @@ namespace HarmonyTraining
 	/** Clears and fills the per-splat gradients from the forward's buffers and VPixelState (PerSplat backward, CAS adds). */
 	FRDGSplatGradients AddRasterizeBackwardPasses(FRDGBuilder& GraphBuilder, const FRDGForwardOutputs& Fwd, FRDGBufferRef VPixelState);
 
-	/** Phase 8: RasterizeForwardCS again over InOut's sorted lists / alphas with InOut.Rgb (any per-splat 3-vector); writes
+	/** RasterizeForwardCS again over InOut's sorted lists / alphas with InOut.Rgb (any per-splat 3-vector); writes
 	    new InOut.PixelState and InOut.NContributors. */
 	void AddRasterizeForwardOnly(FRDGBuilder& GraphBuilder, const FHarmonyTrainingCamera& Camera, FRDGForwardOutputs& InOut);
 
@@ -199,7 +251,7 @@ namespace HarmonyTraining
 	};
 
 	/** One dense Adam step for every splat: ProjectionBackwardAdamCS, 32 threads, ceil(N/32) groups. Updates Params and Adam in place. */
-	/** ExtraMeanGrad (Phase 8, optional): 3N floats added to the world-space mean gradient before Adam. */
+	/** ExtraMeanGrad: 3N floats added to the world-space mean gradient before Adam. */
 	void AddProjectionBackwardAdamPass(FRDGBuilder& GraphBuilder, const FRDGSplatBuffers& Params, const FRDGAdamBuffers& Adam,
 		FRDGBufferRef TilesTouched, const FRDGSplatGradients& Grads,
 		const FHarmonyTrainingCamera& Camera, const FHarmonyTrainingOptimizerSettings& Settings, FRDGBufferRef ExtraMeanGrad = nullptr);
@@ -210,7 +262,7 @@ namespace HarmonyTraining
 		/** Current (logical) splat count: what RegisterSplats reports and ReadbackGPUState reads. MCMC callers update it
 		    on the render thread as the CPU schedule grows the set. */
 		int32 NumSplats = 0;
-		/** Allocated rows of all 9 buffers (CONTRACT_P3 P6): cap_max for MCMC, NumSplats otherwise. NumSplats <= Capacity. */
+		/** Allocated rows of all 9 buffers: cap_max for MCMC, NumSplats otherwise. NumSplats <= Capacity. */
 		int32 Capacity = 0;
 		TRefCountPtr<FRDGPooledBuffer> Xyz, SH, Rot, ScOp, AdamXyz, AdamSH1, AdamSH2, AdamRot, AdamScOp;
 	};
@@ -220,8 +272,12 @@ namespace HarmonyTraining
 	 * Splats.Num rows, zeroes Adam over the full capacity. When Capacity > Splats.Num the parameter rows beyond N are
 	 * zeroed first (an extra graph). Capacity must be in [Splats.Num, MaxSplats]. Graphs are executed here. The upload
 	 * does not copy: the caller must SubmitAndBlockUntilGPUIdle or flush before freeing or changing Splats.
+	 * Adam (M5b, resume from a checkpoint): when set, its Splats.Num rows (device layout) are uploaded instead of zeroes
+	 * (the rows beyond N stay zero); it must stay alive like Splats.
 	 */
-	HARMONYTRAINING_API void InitGPUState(FRHICommandListImmediate& RHICmdList, const FHarmonyTrainingSplatsCPU& Splats, FHarmonyTrainingGPUState& Out, int32 Capacity = 0);
+	struct FHarmonyTrainingAdamCPU;
+	HARMONYTRAINING_API void InitGPUState(FRHICommandListImmediate& RHICmdList, const FHarmonyTrainingSplatsCPU& Splats, FHarmonyTrainingGPUState& Out, int32 Capacity = 0,
+		const FHarmonyTrainingAdamCPU* Adam = nullptr);
 	HARMONYTRAINING_API FRDGSplatBuffers RegisterSplats(FRDGBuilder& GraphBuilder, const FHarmonyTrainingGPUState& State);
 	FRDGAdamBuffers RegisterAdam(FRDGBuilder& GraphBuilder, const FHarmonyTrainingGPUState& State);
 	void AddZeroAdamPasses(FRDGBuilder& GraphBuilder, const FRDGAdamBuffers& Adam);
@@ -252,12 +308,12 @@ namespace HarmonyTraining
 
 	/**
 	 * Inclusive int32 scan of Input[0..Count) into Output (HTScan.usf, groupshared only, no wave ops). Both buffers are
-	 * StructuredBuffer<int> with at least Count elements. The forward rasterizer's scan, exported for MCMC (Phase 3).
+	 * StructuredBuffer<int> with at least Count elements. The forward rasterizer's scan, exported for MCMC.
 	 */
 	void AddInclusiveScanPasses(FRDGBuilder& GraphBuilder, FRDGBufferRef Input, FRDGBufferRef Output, uint32 Count);
 
 	// ================================================================================================================
-	// Phase 3: MCMC densification (CONTRACT_P3.md section 4; HTMCMC.usf; HarmonyTrainingMCMC.cpp). Render thread only.
+	// MCMC densification. Render thread only.
 	// ================================================================================================================
 
 	/** One step's MCMC post-backward work. Every count is CPU-known (no readback, CONTRACT_P3 P5). */
@@ -332,7 +388,7 @@ namespace HarmonyTraining
 	/** VkSplat scene_scale (gs_trainer.cpp:460-476): 1.1 * max distance of all camera centres from their mean, in double. */
 	HARMONYTRAINING_API double ComputeSceneScale(const TArray<FHarmonyTrainingCamera>& AllCameras);
 
-	// ---- Phase 4: asset writer hook (CONTRACT_P4.md section 2, P0 option out_asset) ----
+	// ---- Phase 4: asset writer hook ----
 	/**
 	 * Writer for TrainSplat / TrainSplatFromDataset option "out_asset" (a long package name). HarmonyTraining is a Runtime
 	 * module and must not depend on editor modules, so the editor module (HarmonyTrainingEditor) registers the writer here

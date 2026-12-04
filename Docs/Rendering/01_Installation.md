@@ -27,7 +27,7 @@ Close the Unreal Editor first.
 
 ### Option 1: release zip
 
-1. Download the zip for your engine version from the [Releases page](https://github.com/restlesspixels/Harmony/releases), for example `Harmony-0.0.1-UE5.9.zip`.
+1. Download the zip for your engine version from the [Releases page](https://github.com/restlesspixels/Harmony/releases), for example `Harmony-0.0.2-UE5.9.zip`.
 2. Find your project's root folder (the one that contains the `.uproject` file).
 3. Create a `Plugins` folder there if it does not exist.
 4. Extract the zip into `Plugins/`. The zip already contains a single top-level `Harmony/` folder, so the plugin ends up in `Plugins/Harmony/`.
@@ -103,7 +103,7 @@ Your Harmony settings live in your project's `Config` folder, not in the plugin 
 
 | Symptom | Likely cause |
 |---|---|
-| "Missing modules" or an offer to rebuild them on launch | The engine version does not match. Harmony 0.0.1 needs Unreal Engine 5.9.0 exactly. Rebuilding cannot work because the plugin ships without its implementation source. |
+| "Missing modules" or an offer to rebuild them on launch | The engine version does not match. Harmony 0.0.2 needs Unreal Engine 5.9.0 exactly. Rebuilding cannot work because the plugin ships without its implementation source. |
 | Harmony is not listed in **Edit > Plugins** | The folder is nested one level too deep, or `Harmony.uplugin` is missing from `Plugins/Harmony/`. |
 | Splat files are ignored when dragged into the Content Browser | The plugin is not loaded. Check the two rows above. |
 

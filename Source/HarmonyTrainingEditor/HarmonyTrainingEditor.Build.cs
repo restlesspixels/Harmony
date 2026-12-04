@@ -58,10 +58,13 @@ public class HarmonyTrainingEditor : ModuleRules
                 "HarmonyEditor",       // FHarmonySplatOps, CompressDataAssetInPlace, UHarmonyEditorImportSettings
                 "RenderCore",          // ENQUEUE_RENDER_COMMAND, GGameThreadTime (RenderTimer.h)
                 "RHI",                 // FShaderResourceViewRHIRef (HarmonyExternalSplatSource.h, HarmonyTrainingSession.h)
+                "SourceControl",       // M2 gap G3: a read-only output asset reads "check it out" only with a provider enabled
                 "UnrealEd",            // SavePackages, FTickableEditorObject, FEditorDelegates, GEditor
                 "ToolMenus",           // "Export to PLY..." on Harmony assets (HarmonyExportPlyMenu.cpp)
                 "ContentBrowser",      // ... UContentBrowserAssetContextMenuContext
-                "DesktopPlatform"      // ... folder picker
+                "DesktopPlatform",     // ... folder picker
+                "GLTFExporter",        // Export step: the fallback mesh as .glb (FGLTFContainerBuilder, HarmonyExportMesh.cpp)
+                "Draco"                // 30 Nov 2026: Export's Compress geometry (KHR_draco_mesh_compression, HarmonyExportDraco.cpp)
             });
     }
 }

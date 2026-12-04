@@ -6,7 +6,7 @@
 #include "HarmonyTrainingTypes.h"
 
 /**
- * Phase 3 native init from COLMAP points3D (CONTRACT_P3.md P9, notes/phase3_init.md). CPU only, any thread.
+ * Phase 3 native init from COLMAP points3D. CPU only, any thread.
  * Reproduces VkSplat's load_colmap_dataset init (gs_trainer.cpp:155-556) bit for bit for xyz, scale, opacity and SH;
  * rotations come from our own seeded counter-based generator (VkSplat's mt19937 + std::normal_distribution stream is
  * not reproducible outside its binary). Numpy reference: H:/SplatTools/spike/parity/init_ref.py.
@@ -37,12 +37,12 @@ namespace HarmonyTraining
 	    Multithreaded (ParallelFor) query; the result does not depend on thread count or tie order. */
 	HARMONYTRAINING_API void ComputeKnnDistAvg(const TArray<FVector3f>& Points, TArray<float>& OutDistAvg);
 
-	/** Phase 8: per point, the PCA of its 16 nearest neighbours (self included): normal = smallest-variance axis, tangent =
+	/** Per point, the PCA of its 16 nearest neighbours (self included): normal = smallest-variance axis, tangent =
 	    largest, planarity = lambda_min / lambda_mid (0 = perfectly planar; 1 when undetermined). */
 	HARMONYTRAINING_API void ComputeKnnNormals(const TArray<FVector3f>& Points, TArray<FVector3f>& OutNormal, TArray<FVector3f>& OutTangent,
 		TArray<float>& OutPlanarity);
 
-	/** Phase 8 (init_orient "normals"): splats whose neighbourhood is planar (planarity <= MaxPlanarity) become discs on that
+	/** init_orient "normals": splats whose neighbourhood is planar (planarity <= MaxPlanarity) become discs on that
 	    plane: rotation = (tangent, normal x tangent, normal), scale.z = scale.x * Flatten. Returns the number oriented. */
 	HARMONYTRAINING_API int32 OrientInitToNormals(FHarmonyTrainingSplatsCPU& Splats, float Flatten, float MaxPlanarity);
 

@@ -2,7 +2,7 @@
 
 #include "CoreMinimal.h"
 
-// Exported (HarmonyTraining Phase 4, CONTRACT_P4.md P1) so HarmonyTrainingEditor converts trained splats with exactly the
+// Exported so HarmonyTrainingEditor converts trained splats with exactly the
 // frame, position and covariance code the PLY importer uses (HarmonyPlyImporter.cpp). Private/Import/HarmonySplatOps.h
 // includes this header, so every existing "Import/HarmonySplatOps.h" include keeps working.
 struct HARMONYEDITOR_API FHarmonySplatOps

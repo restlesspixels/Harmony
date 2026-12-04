@@ -18,12 +18,15 @@
 
 PRAGMA_DISABLE_DEPRECATION_WARNINGS
 class AActor;
+class UHarmonyCaptureBoundsComponent;
+struct FHarmonyCaptureFingerprint;
+struct FHarmonyCaptureVolumeInfo;
 
 // ********** Begin ScriptStruct FHarmonyVariantProbeOverride **************************************
 struct Z_Construct_UScriptStruct_FHarmonyVariantProbeOverride_Statics;
 HARMONYCAPTURE_API UScriptStruct* Z_Construct_UScriptStruct_FHarmonyVariantProbeOverride(ETypeConstructPhase);
 
-#define FID_HostProject_Plugins_Harmony_Source_HarmonyCapture_Public_HarmonyCaptureRig_h_89_GENERATED_BODY \
+#define FID_HostProject_Plugins_Harmony_Source_HarmonyCapture_Public_HarmonyCaptureRig_h_103_GENERATED_BODY \
 	friend struct ::Z_Construct_UScriptStruct_FHarmonyVariantProbeOverride_Statics; \
 	UE_NODEBUG static UScriptStruct* StaticStruct() { return Z_Construct_UScriptStruct_FHarmonyVariantProbeOverride(ETypeConstructPhase::Inner); }
 
@@ -35,7 +38,7 @@ struct FHarmonyVariantProbeOverride;
 struct Z_Construct_UScriptStruct_FHarmonyCaptureJobSettings_Statics;
 HARMONYCAPTURE_API UScriptStruct* Z_Construct_UScriptStruct_FHarmonyCaptureJobSettings(ETypeConstructPhase);
 
-#define FID_HostProject_Plugins_Harmony_Source_HarmonyCapture_Public_HarmonyCaptureRig_h_104_GENERATED_BODY \
+#define FID_HostProject_Plugins_Harmony_Source_HarmonyCapture_Public_HarmonyCaptureRig_h_118_GENERATED_BODY \
 	friend struct ::Z_Construct_UScriptStruct_FHarmonyCaptureJobSettings_Statics; \
 	UE_NODEBUG static UScriptStruct* StaticStruct() { return Z_Construct_UScriptStruct_FHarmonyCaptureJobSettings(ETypeConstructPhase::Inner); }
 
@@ -47,7 +50,7 @@ struct FHarmonyCaptureJobSettings;
 struct Z_Construct_UScriptStruct_FHarmonyCaptureCustomView_Statics;
 HARMONYCAPTURE_API UScriptStruct* Z_Construct_UScriptStruct_FHarmonyCaptureCustomView(ETypeConstructPhase);
 
-#define FID_HostProject_Plugins_Harmony_Source_HarmonyCapture_Public_HarmonyCaptureRig_h_190_GENERATED_BODY \
+#define FID_HostProject_Plugins_Harmony_Source_HarmonyCapture_Public_HarmonyCaptureRig_h_241_GENERATED_BODY \
 	friend struct ::Z_Construct_UScriptStruct_FHarmonyCaptureCustomView_Statics; \
 	UE_NODEBUG static UScriptStruct* StaticStruct() { return Z_Construct_UScriptStruct_FHarmonyCaptureCustomView(ETypeConstructPhase::Inner); }
 
@@ -55,8 +58,23 @@ HARMONYCAPTURE_API UScriptStruct* Z_Construct_UScriptStruct_FHarmonyCaptureCusto
 struct FHarmonyCaptureCustomView;
 // ********** End ScriptStruct FHarmonyCaptureCustomView *******************************************
 
+// ********** Begin ScriptStruct FHarmonyCaptureVolumeInfo *****************************************
+struct Z_Construct_UScriptStruct_FHarmonyCaptureVolumeInfo_Statics;
+HARMONYCAPTURE_API UScriptStruct* Z_Construct_UScriptStruct_FHarmonyCaptureVolumeInfo(ETypeConstructPhase);
+
+#define FID_HostProject_Plugins_Harmony_Source_HarmonyCapture_Public_HarmonyCaptureRig_h_288_GENERATED_BODY \
+	friend struct ::Z_Construct_UScriptStruct_FHarmonyCaptureVolumeInfo_Statics; \
+	UE_NODEBUG static UScriptStruct* StaticStruct() { return Z_Construct_UScriptStruct_FHarmonyCaptureVolumeInfo(ETypeConstructPhase::Inner); }
+
+
+struct FHarmonyCaptureVolumeInfo;
+// ********** End ScriptStruct FHarmonyCaptureVolumeInfo *******************************************
+
 // ********** Begin Class AHarmonyCaptureRig *******************************************************
-#define FID_HostProject_Plugins_Harmony_Source_HarmonyCapture_Public_HarmonyCaptureRig_h_244_RPC_WRAPPERS_NO_PURE_DECLS \
+#define FID_HostProject_Plugins_Harmony_Source_HarmonyCapture_Public_HarmonyCaptureRig_h_354_RPC_WRAPPERS_NO_PURE_DECLS \
+	DECLARE_FUNCTION(execGetCaptureFingerprint); \
+	DECLARE_FUNCTION(execGetShotPose); \
+	DECLARE_FUNCTION(execCountShots); \
 	DECLARE_FUNCTION(execGetShotsPerLocation); \
 	DECLARE_FUNCTION(execSetShotIndex); \
 	DECLARE_FUNCTION(execGenerateCameraSamples); \
@@ -66,17 +84,31 @@ struct FHarmonyCaptureCustomView;
 	DECLARE_FUNCTION(execBakeVariants); \
 	DECLARE_FUNCTION(execCaptureOnly); \
 	DECLARE_FUNCTION(execCaptureAndTrain); \
+	DECLARE_FUNCTION(execRemoveExcludedActor); \
+	DECLARE_FUNCTION(execIncludeActorInSplat); \
+	DECLARE_FUNCTION(execAddExcludedActors); \
 	DECLARE_FUNCTION(execGetExcludedActors); \
+	DECLARE_FUNCTION(execGetShotFOV); \
 	DECLARE_FUNCTION(execGetCustomShotPose); \
 	DECLARE_FUNCTION(execGetNumCustomShots); \
+	DECLARE_FUNCTION(execSetViewsTrained); \
+	DECLARE_FUNCTION(execGetNumNewViews); \
+	DECLARE_FUNCTION(execGetNumViews); \
+	DECLARE_FUNCTION(execAddView); \
 	DECLARE_FUNCTION(execAddCustomView); \
-	DECLARE_FUNCTION(execCaptureCurrentView);
+	DECLARE_FUNCTION(execCaptureCurrentView); \
+	DECLARE_FUNCTION(execGetCameraPlacementCount); \
+	DECLARE_FUNCTION(execGetCaptureVolumes); \
+	DECLARE_FUNCTION(execSetCaptureVolumeTransform); \
+	DECLARE_FUNCTION(execSetCaptureVolumeExcluded); \
+	DECLARE_FUNCTION(execRemoveCaptureVolume); \
+	DECLARE_FUNCTION(execAddCaptureVolume);
 
 
 struct Z_Construct_UClass_AHarmonyCaptureRig_Statics;
 HARMONYCAPTURE_API UClass* Z_Construct_UClass_AHarmonyCaptureRig(ETypeConstructPhase);
 
-#define FID_HostProject_Plugins_Harmony_Source_HarmonyCapture_Public_HarmonyCaptureRig_h_244_INCLASS_NO_PURE_DECLS \
+#define FID_HostProject_Plugins_Harmony_Source_HarmonyCapture_Public_HarmonyCaptureRig_h_354_INCLASS_NO_PURE_DECLS \
 private: \
 	friend struct ::Z_Construct_UClass_AHarmonyCaptureRig_Statics; \
 	friend HARMONYCAPTURE_API UClass* ::Z_Construct_UClass_AHarmonyCaptureRig(ETypeConstructPhase); \
@@ -85,7 +117,7 @@ public: \
 	DECLARE_SERIALIZER(AHarmonyCaptureRig)
 
 
-#define FID_HostProject_Plugins_Harmony_Source_HarmonyCapture_Public_HarmonyCaptureRig_h_244_ENHANCED_CONSTRUCTORS \
+#define FID_HostProject_Plugins_Harmony_Source_HarmonyCapture_Public_HarmonyCaptureRig_h_354_ENHANCED_CONSTRUCTORS \
 	/** Deleted move- and copy-constructors, should never be used */ \
 	AHarmonyCaptureRig(AHarmonyCaptureRig&&) = delete; \
 	AHarmonyCaptureRig(const AHarmonyCaptureRig&) = delete; \
@@ -95,13 +127,13 @@ public: \
 	NO_API virtual ~AHarmonyCaptureRig();
 
 
-#define FID_HostProject_Plugins_Harmony_Source_HarmonyCapture_Public_HarmonyCaptureRig_h_241_PROLOG
-#define FID_HostProject_Plugins_Harmony_Source_HarmonyCapture_Public_HarmonyCaptureRig_h_244_GENERATED_BODY \
+#define FID_HostProject_Plugins_Harmony_Source_HarmonyCapture_Public_HarmonyCaptureRig_h_351_PROLOG
+#define FID_HostProject_Plugins_Harmony_Source_HarmonyCapture_Public_HarmonyCaptureRig_h_354_GENERATED_BODY \
 PRAGMA_DISABLE_DEPRECATION_WARNINGS \
 public: \
-	FID_HostProject_Plugins_Harmony_Source_HarmonyCapture_Public_HarmonyCaptureRig_h_244_RPC_WRAPPERS_NO_PURE_DECLS \
-	FID_HostProject_Plugins_Harmony_Source_HarmonyCapture_Public_HarmonyCaptureRig_h_244_INCLASS_NO_PURE_DECLS \
-	FID_HostProject_Plugins_Harmony_Source_HarmonyCapture_Public_HarmonyCaptureRig_h_244_ENHANCED_CONSTRUCTORS \
+	FID_HostProject_Plugins_Harmony_Source_HarmonyCapture_Public_HarmonyCaptureRig_h_354_RPC_WRAPPERS_NO_PURE_DECLS \
+	FID_HostProject_Plugins_Harmony_Source_HarmonyCapture_Public_HarmonyCaptureRig_h_354_INCLASS_NO_PURE_DECLS \
+	FID_HostProject_Plugins_Harmony_Source_HarmonyCapture_Public_HarmonyCaptureRig_h_354_ENHANCED_CONSTRUCTORS \
 private: \
 PRAGMA_ENABLE_DEPRECATION_WARNINGS
 
@@ -167,6 +199,16 @@ enum class EHarmonyFloorReflectionBake : uint8;
 template<> struct TIsUEnumClass<EHarmonyFloorReflectionBake> { enum { Value = true }; };
 template<> UE_NODEBUG HARMONYCAPTURE_NON_ATTRIBUTED_API UEnum* StaticEnum<EHarmonyFloorReflectionBake>();
 // ********** End Enum EHarmonyFloorReflectionBake *************************************************
+
+// ********** Begin Enum EHarmonyTrainingPace ******************************************************
+#define FOREACH_ENUM_EHARMONYTRAININGPACE(op) \
+	op(EHarmonyTrainingPace::Smooth) \
+	op(EHarmonyTrainingPace::Fastest) 
+
+enum class EHarmonyTrainingPace : uint8;
+template<> struct TIsUEnumClass<EHarmonyTrainingPace> { enum { Value = true }; };
+template<> UE_NODEBUG HARMONYCAPTURE_NON_ATTRIBUTED_API UEnum* StaticEnum<EHarmonyTrainingPace>();
+// ********** End Enum EHarmonyTrainingPace ********************************************************
 
 // ********** Begin Enum EHarmonyCaptureSamplingPattern ********************************************
 #define FOREACH_ENUM_EHARMONYCAPTURESAMPLINGPATTERN(op) \

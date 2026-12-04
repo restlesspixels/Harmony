@@ -31,7 +31,7 @@ struct FHarmonyLevelVariantSetsSaved
 };
 
 /**
- * P10: Unreal's Variant Manager as a capture rig's variant source. Variant sets and variants are matched by their display
+ * Unreal's Variant Manager as a capture rig's variant source. Variant sets and variants are matched by their display
  * names: a Variant Manager set "Paint" with variants "Yellow", "Red" bakes Harmony variant set "Paint" with options
  * "Yellow" (the base, if active at capture time) and "Red". Variants that capture no property (Function Callers only)
  * are not offered: the Variant Manager sync cannot tell when they are switched on.
@@ -65,7 +65,7 @@ private:
 };
 
 /**
- * P10: keeps a Harmony actor's splat variants in step with the Variant Manager. Add it to the actor that has the
+ * Keeps a Harmony actor's splat variants in step with the Variant Manager. Add it to the actor that has the
  * UHarmonyComponent and point it at the Level Variant Sets actor; whenever a variant is switched on (Variant Manager UI,
  * Blueprint, runtime UI), each Harmony variant set shows the Variant Manager variant of the same name that is active.
  * No Function Callers needed. Works in the editor and at runtime.
@@ -88,7 +88,7 @@ public:
     FComponentReference HarmonyComponent;
 
     /** Reads the Variant Manager's active variants and applies them to the Harmony component now. */
-    UFUNCTION(BlueprintCallable, CallInEditor, Category="Variants")
+    UFUNCTION(BlueprintCallable, CallInEditor, Category="Variants", meta=(DisplayName="Sync Now"))
     void SyncNow();
 
     virtual void OnRegister() override;

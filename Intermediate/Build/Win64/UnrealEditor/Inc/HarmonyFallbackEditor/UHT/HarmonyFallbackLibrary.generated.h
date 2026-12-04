@@ -17,12 +17,15 @@
 
 PRAGMA_DISABLE_DEPRECATION_WARNINGS
 class AActor;
+class AHarmonyCaptureRig;
 class UHarmonyDataAsset;
 struct FHarmonyFallbackOptionSource;
 struct FHarmonyFallbackSettings;
 
 // ********** Begin Class UHarmonyFallbackLibrary **************************************************
-#define FID_HostProject_Plugins_Harmony_Source_HarmonyFallbackEditor_Public_HarmonyFallbackLibrary_h_20_RPC_WRAPPERS_NO_PURE_DECLS \
+#define FID_HostProject_Plugins_Harmony_Source_HarmonyFallbackEditor_Public_HarmonyFallbackLibrary_h_21_RPC_WRAPPERS_NO_PURE_DECLS \
+	DECLARE_FUNCTION(execCheckBuildFallbackForRig); \
+	DECLARE_FUNCTION(execBuildFallbackForRig); \
 	DECLARE_FUNCTION(execGetDefaultFallbackSettings); \
 	DECLARE_FUNCTION(execApplyFallbackOption); \
 	DECLARE_FUNCTION(execDetectFallbackGeometryChange); \
@@ -33,7 +36,7 @@ struct FHarmonyFallbackSettings;
 struct Z_Construct_UClass_UHarmonyFallbackLibrary_Statics;
 HARMONYFALLBACKEDITOR_API UClass* Z_Construct_UClass_UHarmonyFallbackLibrary(ETypeConstructPhase);
 
-#define FID_HostProject_Plugins_Harmony_Source_HarmonyFallbackEditor_Public_HarmonyFallbackLibrary_h_20_INCLASS_NO_PURE_DECLS \
+#define FID_HostProject_Plugins_Harmony_Source_HarmonyFallbackEditor_Public_HarmonyFallbackLibrary_h_21_INCLASS_NO_PURE_DECLS \
 private: \
 	friend struct ::Z_Construct_UClass_UHarmonyFallbackLibrary_Statics; \
 	friend HARMONYFALLBACKEDITOR_API UClass* ::Z_Construct_UClass_UHarmonyFallbackLibrary(ETypeConstructPhase); \
@@ -42,7 +45,7 @@ public: \
 	DECLARE_SERIALIZER(UHarmonyFallbackLibrary)
 
 
-#define FID_HostProject_Plugins_Harmony_Source_HarmonyFallbackEditor_Public_HarmonyFallbackLibrary_h_20_ENHANCED_CONSTRUCTORS \
+#define FID_HostProject_Plugins_Harmony_Source_HarmonyFallbackEditor_Public_HarmonyFallbackLibrary_h_21_ENHANCED_CONSTRUCTORS \
 	/** Standard constructor, called after all reflected properties have been initialized */ \
 	NO_API UHarmonyFallbackLibrary(const FObjectInitializer& ObjectInitializer = FObjectInitializer::Get()); \
 	/** Deleted move- and copy-constructors, should never be used */ \
@@ -54,13 +57,13 @@ public: \
 	NO_API virtual ~UHarmonyFallbackLibrary();
 
 
-#define FID_HostProject_Plugins_Harmony_Source_HarmonyFallbackEditor_Public_HarmonyFallbackLibrary_h_17_PROLOG
-#define FID_HostProject_Plugins_Harmony_Source_HarmonyFallbackEditor_Public_HarmonyFallbackLibrary_h_20_GENERATED_BODY \
+#define FID_HostProject_Plugins_Harmony_Source_HarmonyFallbackEditor_Public_HarmonyFallbackLibrary_h_18_PROLOG
+#define FID_HostProject_Plugins_Harmony_Source_HarmonyFallbackEditor_Public_HarmonyFallbackLibrary_h_21_GENERATED_BODY \
 PRAGMA_DISABLE_DEPRECATION_WARNINGS \
 public: \
-	FID_HostProject_Plugins_Harmony_Source_HarmonyFallbackEditor_Public_HarmonyFallbackLibrary_h_20_RPC_WRAPPERS_NO_PURE_DECLS \
-	FID_HostProject_Plugins_Harmony_Source_HarmonyFallbackEditor_Public_HarmonyFallbackLibrary_h_20_INCLASS_NO_PURE_DECLS \
-	FID_HostProject_Plugins_Harmony_Source_HarmonyFallbackEditor_Public_HarmonyFallbackLibrary_h_20_ENHANCED_CONSTRUCTORS \
+	FID_HostProject_Plugins_Harmony_Source_HarmonyFallbackEditor_Public_HarmonyFallbackLibrary_h_21_RPC_WRAPPERS_NO_PURE_DECLS \
+	FID_HostProject_Plugins_Harmony_Source_HarmonyFallbackEditor_Public_HarmonyFallbackLibrary_h_21_INCLASS_NO_PURE_DECLS \
+	FID_HostProject_Plugins_Harmony_Source_HarmonyFallbackEditor_Public_HarmonyFallbackLibrary_h_21_ENHANCED_CONSTRUCTORS \
 private: \
 PRAGMA_ENABLE_DEPRECATION_WARNINGS
 

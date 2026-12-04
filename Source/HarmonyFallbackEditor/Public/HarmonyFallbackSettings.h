@@ -20,7 +20,7 @@ struct HARMONYFALLBACKEDITOR_API FHarmonyFallbackTier
 	int32 Triangles = 300000;
 
 	/** Atlas pages (PageSize x PageSize each). One page uses the single-atlas density recipe (cap 64 texels/m at half
-	    the capture density), two or more the cap-128 recipe (SplatToMesh_M1_Results.md section 6). */
+	    the capture density), two or more the cap-128 recipe. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Fallback", meta = (ClampMin = "1", ClampMax = "16"))
 	int32 Pages = 2;
 
@@ -28,7 +28,7 @@ struct HARMONYFALLBACKEDITOR_API FHarmonyFallbackTier
 	FHarmonyFallbackTier(const TCHAR* InName, int32 InTriangles, int32 InPages) : Name(InName), Triangles(InTriangles), Pages(InPages) {}
 };
 
-/** How BuildFallbackOptions builds an option (SplatToMesh_M4_Variants.md). */
+/** How BuildFallbackOptions builds an option. */
 UENUM(BlueprintType)
 enum class EHarmonyFallbackVariantGeometry : uint8
 {
@@ -58,9 +58,8 @@ struct HARMONYFALLBACKEDITOR_API FHarmonyFallbackOptionSource
 };
 
 /**
- * Settings of UHarmonyFallbackLibrary::BuildFallbackFromCache. Defaults are the M1 recipe
- * (Docs/Dev/SplatToMesh_M1_Results.md section 8) plus the box-projected cubemap floor
- * (SplatToMesh_GlossyFloor_Results.md). Lengths are metres in the capture frame unless stated.
+ * Settings of UHarmonyFallbackLibrary::BuildFallbackFromCache. Defaults are the default recipe
+ * plus the box-projected cubemap floor. Lengths are metres in the capture frame unless stated.
  */
 USTRUCT(BlueprintType)
 struct HARMONYFALLBACKEDITOR_API FHarmonyFallbackSettings
@@ -76,7 +75,8 @@ struct HARMONYFALLBACKEDITOR_API FHarmonyFallbackSettings
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Output", meta = (ClampMin = "256", ClampMax = "8192"))
 	int32 PageSize = 4096;
 
-	/** Asset base name; empty = taken from the capture map of the cache ("Env_Showroom" -> "Showroom"). */
+	/** Asset base name; empty = the name of the splat asset the capture trained, without its "SPL_" prefix
+	 * ("SPL_Showroom" -> "Showroom"), so fallbacks of different scenes do not collide. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Output")
 	FString AssetName;
 
@@ -154,7 +154,7 @@ struct HARMONYFALLBACKEDITOR_API FHarmonyFallbackSettings
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Fusion")
 	int32 MinComponentTriangles = 200;
 
-	/** Canopy hull closing in image space before fusion (M1 section 7). Off by default: its foliage detector is depth-edge
+	/** Canopy hull closing in image space before fusion. Off by default: its foliage detector is depth-edge
 	    density and misfires on hard-surface scenes; it needs a class signal in the capture. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Fusion|Foliage")
 	bool bFoliageHullClosing = false;
@@ -203,12 +203,15 @@ struct HARMONYFALLBACKEDITOR_API FHarmonyFallbackSettings
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Unwrap")
 	float ChartCell = 4.0f;
 
-	/** Texel density cap (texels per metre) for one page / for two or more pages. */
+	/** Texel density cap (texels per metre) for one page / for two or more pages. 28 Nov 2026: 256 for several pages (was
+	    128): the near surfaces then get the texels the capture resolves and the pages fill further (Env_MotorCourt High
+	    29.4 -> 29.7 dB and Mid 28.0 -> 28.3 dB on held-out views, plain surfaces +0.6 dB, edges and distance unchanged;
+	    at 1000 the distant surfaces start to lose texels). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Unwrap")
 	float MaxDensityOnePage = 64.0f;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Unwrap")
-	float MaxDensityMultiPage = 128.0f;
+	float MaxDensityMultiPage = 256.0f;
 
 	/** Scale on the capture density (pixels per metre at the nearest view) for one page / several pages. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Unwrap")

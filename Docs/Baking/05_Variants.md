@@ -28,17 +28,45 @@ Each option costs one more render of every view, a training run, and one more da
 
 ## Setting up a variant source
 
-A variant source tells the rig which sets and options exist and how to apply them. Choose one in the rig's **Details** panel under **Variants > Variant Source**.
+A variant source tells the rig which sets and options exist and how to apply them. Choose one in the Harmony panel's **Setup** step under **Variants > Source**, or in the rig's **Details** panel under **Variants > Variant Source**.
 
 | Variant Source | Use it for |
 |---|---|
-| **Material Swaps** | Options that only swap materials. Self-contained; needs nothing else in the level. |
-| **Level Variant Sets** | Anything Unreal's Variant Manager can switch: lighting, time of day, visibility, transforms, materials. |
+| **Level Variant Sets** | The normal choice: anything Unreal's Variant Manager can switch, such as lights, visibility, transforms and materials. |
+| **Lighting Levels** | Looks kept as sublevels, such as a base level streaming a Day and a Dusk lighting level. Each option shows its own sublevels. |
 | A custom source | Your own configurator. See [Custom sources](#custom-sources). |
+| Material Swaps | Kept for existing rigs and scripts; not offered in the Harmony panel. See [Material Swaps](#material-swaps). |
+
+### Level Variant Sets
+
+This source uses Unreal's Variant Manager, and it is the route for lighting and time-of-day variants.
+
+1. Create a Level Variant Sets asset, build your variant sets in the Variant Manager as usual, and make sure its Level Variant Sets Actor is in the level.
+2. On the rig, set **Variant Source** to **Level Variant Sets** and pick that actor as the **Level Variant Sets Actor**.
+
+Variant sets and variants are matched by their display names. A Variant Manager set `Paint` with variants `Yellow` and `Red` bakes a Harmony variant set `Paint` with options `Yellow` and `Red`. The variant that is active when you start the bake is the base.
+
+Two rules:
+
+- **Every set must have an active variant when you bake.** A set that shows none of its variants is skipped, with a warning in the log. Switch each set to its base variant first.
+- **Variants that only run Function Callers are not offered.** A variant must capture at least one property.
+
+At runtime, add a **Harmony Variant Manager Sync** component to keep the splat's variants in step with the Variant Manager. See [Variants (runtime)](../Rendering/09_Variants.md).
+
+### Lighting Levels
+
+Use this when each look is its own sublevel, for example `Env_Showroom` streaming `Env_Showroom_Lighting_Day` and `Env_Showroom_Lighting_Dusk`. The Variant Manager changes actors but cannot stream levels in or out, so it can't switch these.
+
+1. Add every look's level to the base level as a sublevel (Levels window). Show the base look's level and hide the others.
+2. On the rig, set **Variant Source** to **Lighting Levels** and add a set, for example `TimeOfDay`.
+3. Add an option per look: **Name** (`Day`, `Dusk`) and **Levels**, the sublevels it shows. While an option shows, the other options' sublevels are hidden.
+4. Optionally tick **Exposure EV100** on an option to capture it at its own exposure, for a darker or brighter look (`Dusk` at 7 with `Day` at 10.5). Its lighting probe records the value, and the splat applies it when that option shows. Untick it to use the rig's exposure.
+
+The option whose sublevels show, and no other option's, is the base. The capture renders exactly the sublevels the editor shows, so the bake sees each look as you do.
 
 ### Material Swaps
 
-Add entries under **Sets**:
+The Variant Manager can swap materials too, so the Harmony panel offers Level Variant Sets instead. Material Swaps stays available in the rig's **Details** panel and to scripts, for rigs that already use it or a project without the Variant Manager plugin. Add entries under **Sets**:
 
 | Field | What it does |
 |---|---|
@@ -61,22 +89,6 @@ Each swap:
 2. Add an option named `Timber` with one swap: **Actor** the wall, **Slot Index** -1, **Match Material Name** `Wall`, **Material** `M_Wall_Timber`.
 
 The level stays as authored, showing concrete. During the bake Harmony applies the swap, captures, and puts the original materials back.
-
-### Level Variant Sets
-
-This source uses Unreal's Variant Manager, and it is the route for lighting and time-of-day variants.
-
-1. Create a Level Variant Sets asset, build your variant sets in the Variant Manager as usual, and make sure its Level Variant Sets Actor is in the level.
-2. On the rig, set **Variant Source** to **Level Variant Sets** and pick that actor as the **Level Variant Sets Actor**.
-
-Variant sets and variants are matched by their display names. A Variant Manager set `Paint` with variants `Yellow` and `Red` bakes a Harmony variant set `Paint` with options `Yellow` and `Red`. The variant that is active when you start the bake is the base.
-
-Two rules:
-
-- **Every set must have an active variant when you bake.** A set that shows none of its variants is skipped, with a warning in the log. Switch each set to its base variant first.
-- **Variants that only run Function Callers are not offered.** A variant must capture at least one property.
-
-At runtime, add a **Harmony Variant Manager Sync** component to keep the splat's variants in step with the Variant Manager. See [Variants (runtime)](../Rendering/09_Variants.md).
 
 ### Custom sources
 
@@ -109,13 +121,21 @@ These are in the rig's **Capture** category, under the advanced section.
 
 ### Adding or redoing options
 
-Turn on **Reuse Base for Variants** to add an option, or redo one, without capturing and training the base again. It needs the trained **Output Asset** and the cache of its base capture.
+Turn on **Reuse Base for Variants** to add an option, or redo one, without capturing and training the base again. It needs the trained **Output Asset** and the cache of its base capture: the rig's newest base capture of the level for that asset, in the rig's own working folder (see [Dataset Cache](04_DatasetCache.md#where-it-lives)).
 
-Only use it while the base look of the scene is unchanged since that capture. Harmony checks that the cached capture has the same number of views as the rig has shots now, and nothing more. If you changed lighting or geometry since, the new options will be baked against a base that no longer matches, and the result will be wrong without any error. When in doubt, turn it off and bake everything.
+Only use it while the base look of the scene is unchanged since that capture. Before it renders anything, Harmony checks the camera views, and refuses to start when they do not match:
+
+| Message | Why |
+|---|---|
+| `the last base capture of <level> is in <folder>; ...` | The only base capture is in another working folder, for example the Dataset Cache Root while the rig now has a **Working Directory** of its own. Capture the base again, or set the rig's **Working Directory** to that folder. |
+| `the last capture <name> has <n> views but the rig has <m> shots now ...` | The rig's shots changed since the base capture. |
+| `camera positions changed since the base capture <name>; capture the base again` | Same number of views, but the cameras moved. Captures made by Harmony versions that did not record the camera positions skip this check. |
+
+Harmony does not check the scene itself. If you changed lighting or geometry since, the new options will be baked against a base that no longer matches, and the result will be wrong without any error. When in doubt, turn it off and bake everything.
 
 ## Checking the result
 
-Place a Harmony Actor with the asset (see [Viewing the result](03_CaptureAndTrain.md#viewing-the-result)). When the asset has variants, the Harmony component's **Details** panel shows a **Variants** section with a dropdown per set and a **Transition Duration**. The dropdowns cover up to four sets and 32 options per set.
+Place a Harmony Actor with the asset (see [Viewing the result](03_CaptureAndTrain.md#viewing-the-result)). When the asset has variants, the Harmony component's **Details** panel shows a **Variants** section with a dropdown per set and a **Transition Duration**. The dropdowns cover up to four sets and 32 options per set. The transition fades between options in a running game; in the editor an option shows at once (the editor redraws a viewport only now and then, so a fade could stop half way). `SetVariantWithDuration` still fades in the editor when you ask for it.
 
 The asset lists what was baked under **Variant Sets** in its own Details panel (read only). **Export to PLY...** on the asset writes the base plus one PLY per option.
 
@@ -127,5 +147,5 @@ The asset lists what was baked under **Variant Sets** in its own Details panel (
 - **Sets are independent.** Combined effects of options from different sets are not captured.
 - **Options that change most of the scene** roughly double the asset size each and take the longest to bake.
 - **All variants share one floor reflection bake**, taken from the base.
-- **Dataset caches add up.** Each option is a cache of its own, and the default **Max Cached Datasets** of 3 will delete older ones. See [Pruning](04_DatasetCache.md#pruning).
+- **Dataset caches add up.** Each option is a cache of its own. Pruning keeps the newest capture of each option and the base it was baked against; older, superseded option captures beyond **Max Cached Datasets** (default 3) are deleted. See [Pruning](04_DatasetCache.md#pruning).
 - **Baking an option blocks the editor** and can only be cancelled between steps.

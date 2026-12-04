@@ -24,10 +24,17 @@ Harmony has no console commands for baking. The functions below are exposed to b
 | `is_busy()` | True while a job is running. |
 | `get_status()` | A short description of what the job is doing now. |
 | `get_last_result()` | How the last job ended: `"OK: ..."` or `"ERROR: ..."`. Empty before the first job ends. |
-| `find_last_base_capture(map_name, output_asset)` | Path of the newest base capture cache for a level and asset, or empty. |
-| `find_last_option_capture(map_name, output_asset, variant_set, option)` | The same for one variant option. |
+| `get_job_status()` | The job as a struct: `phase`, `kind`, `job_id`, `rig_path`, `map_name`, `output_asset`, `working_directory`, the `steps` (the base, then one per variant option, each with its `state` and `cache_dir`), `step_index`, `num_shots`, `baked`, `status` and `last_result`. After a job ends it describes that job until the next one starts. |
+| `check_start(rig, kind)` | What a start function would say now, without starting anything: the refusal text (`""` when the job would start) and a list of messages with a `code` for each reason. `kind` is an `unreal.HarmonyCaptureJobKind`, such as `CAPTURE_AND_TRAIN`. |
+| `find_last_base_capture(map_name, output_asset, working_directory, rig_path)` | Path of the newest base capture cache for a level and asset, or empty. It looks in `working_directory` (a rig's **Working Directory**; empty is the Dataset Cache Root) and in the Dataset Cache Root. With a `rig_path` it skips captures another rig made. The last two arguments are optional. |
+| `find_last_option_capture(map_name, output_asset, variant_set, option, working_directory, rig_path)` | The same for one variant option. |
+| `on_job_changed` | An event fired with the `get_job_status()` struct when the phase, a step or the status text changes. |
+| `on_job_finished` | An event fired once per started job, with a success flag and the result line, when its records and captures are final. |
+| `on_job_refused` | An event fired with the reason when a start function, or one of the rig's buttons, is refused. |
 
-The four start functions return `""` on success. Otherwise they return the same message the editor shows as a notification, such as `save the level first ...`.
+The four start functions return `""` on success. Otherwise they return the same message the editor shows as a notification, such as `save the level first ...`, and `on_job_refused` fires. A job that started but whose render or training could not begin also returns its error, and `on_job_finished` follows with `False` on the next editor tick.
+
+To react to events instead of polling, bind a function: `job.on_job_finished.add_callable(lambda ok, result: unreal.log(result))`.
 
 The rig is an ordinary actor, so its settings are editor properties. The **Capture** category is one struct property named `capture`:
 
@@ -38,7 +45,17 @@ cap.set_editor_property("training_steps", 30000)
 rig.set_editor_property("capture", cap)
 ```
 
-The rig also has `generate_camera_samples()` to rebuild its camera positions and `add_custom_view(location, rotation, label, cluster_size)` to append a [custom view](02_CaptureRig.md#custom-views).
+The splat budget is the rig's typed `splat_budget` (0: the `cap_max` in `training_options_json`, else the project default). Set it with one undoable call that also removes a `cap_max` from the options, so the typed value is the only one, and read what a training will get:
+
+```python
+unreal.HarmonyTrainingOptionsLibrary.set_rig_splat_budget(rig, 500000)   # returns (ok, error)
+options = unreal.HarmonyTrainingOptionsLibrary.make_effective_training_options_json(rig.get_editor_property("capture"))
+budget, source = unreal.HarmonyTrainingBudgetLibrary.resolve_splat_budget(rig.get_editor_property("capture"))
+```
+
+Setting `splat_budget` through `set_editor_property` works too; the typed value then wins over a `cap_max` left in the options. For other trainer options, `get_training_option_number`, `set_training_option_number` and `remove_training_option` on the same library read and change one key of an options string without touching the rest.
+
+The rig also has `generate_camera_samples()` to rebuild its camera positions and `add_view(location, rotation, own_fov)` to append an [added view](02_CaptureRig.md#added-views).
 
 ### Example: capture and train unattended
 
@@ -117,7 +134,7 @@ Non-blocking training with the live preview. Like capture jobs, it needs a ticki
 |---|---|
 | `start_training_from_cache(cache_dir, request)` | Trains a [dataset cache](04_DatasetCache.md), given as a folder or a cache name. Returns `""` or the error. |
 | `start_training(request)` | Trains any COLMAP dataset on disk. Set the request's `colmap_sparse_dir` and `images_dir`. |
-| `list_dataset_caches()` | Cache folders, newest first. |
+| `list_dataset_caches(root)` | Cache folders of a working folder, newest first. `root` is optional; empty is the Dataset Cache Root. |
 | `get_status()` | A status struct: `state`, `step`, `steps`, `num_splats`, `loss`, `psnr`, `ms_per_step`, and at the end `val_psnr_mean`, `val_psnr_min` and `result`. |
 | `pause_training()`, `resume_training()` | Pause and resume. |
 | `cancel_training()` | Stops and discards the session. |
@@ -167,7 +184,8 @@ Blocking helper functions. Each runs to completion before returning, so the edit
 | Function | What it does |
 |---|---|
 | `train_from_cache(cache_dir, steps, out_ply, options_json, out_asset)` | Trains a cache, blocking. `steps` 0 and missing options use the project defaults. `out_ply` and `out_asset` are optional. |
-| `list_dataset_caches()` | Cache folders, newest first. |
+| `list_dataset_caches(root)` | Cache folders of a working folder, newest first. `root` is optional; empty is the Dataset Cache Root. |
+| `check_dataset_folder(folder)`, `create_dataset_manifest(folder)` | Check a COLMAP folder Harmony did not capture, and give it a manifest so it trains like a cache. See [Using your own COLMAP folder](04_DatasetCache.md#using-your-own-colmap-folder). |
 | `refine_from_caches(init, base_cache, refine_cache, steps, out_ply, options_json, out_asset, refine_repeat)` | Fine-tunes an existing splat on its base capture plus a second capture. See below. |
 | `set_lighting_probe_from_cache(asset, set_name, option_name, dir)` | Imports a cache's lighting probe into an asset, or into one variant option. Pass `""` (or `"None"`) for both names to set the asset's own probe, which also imports the cache's shadow and floor reflection data. |
 | `clear_lighting_probe(asset, set_name, option_name)` | Removes the asset's probe, or one option's. |
@@ -181,16 +199,11 @@ Because they do not need a ticking editor, these blocking functions can also run
 
 The library also contains the individual steps of a variant bake and a number of test helpers. They are not needed for normal use and may change.
 
-### Refining with custom views
+### Training added views
 
-`refine_from_caches` improves an existing splat for a few specific viewpoints. It is the one part of the [custom views](02_CaptureRig.md#custom-views) workflow that has no button yet.
+`train_added_views(rig)` is the panel's **Train added views** (see [added views](02_CaptureRig.md#added-views)). It renders the rig's enabled added views into a capture of their own, then trains the splat on from itself, without blocking. Like the other jobs, it returns `""` when the job started, else the reason. Add views with `rig.add_view(location, rotation, own_fov)` (`own_fov` 0 uses the rig's). Read them with `rig.get_num_views()` and `rig.get_num_new_views()`.
 
-1. Train the scene as usual. Keep its base cache.
-2. Add custom views to the rig, set **Shot Set** to **Custom Views Only** and run **Capture Only**. Note the new cache folder.
-3. Call `refine_from_caches` with the existing asset's object path as `init` (for example `/Game/Splats/SPL_Showroom.SPL_Showroom`), the base cache, the new cache, a step count, and the asset to write.
-4. Set **Shot Set** back to **All**.
-
-The function merges the two captures, adds starting points from the new views and trains at reduced learning rates so the rest of the scene is preserved.
+`refine_from_caches(init, base_cache, refine_cache, steps, out_ply, options_json, out_asset)` is the same training as a blocking call on two caches you name.
 
 ## Fallback meshes
 

@@ -20,11 +20,11 @@ public:
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Gaussian Splat")
     TObjectPtr<UHarmonyComponent> GaussianSplatComponent;
 
-    // Phase 13: lights the level with the asset's lighting probe (a sky light), if the asset has one.
+    // Lights the level with the asset's lighting probe (a sky light), if the asset has one.
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Lighting")
     TObjectPtr<UHarmonyLightingComponent> LightingComponent;
 
-    // Phase 14: the splats catch the shadows of the caster actors (a vehicle put into the environment).
+    // The splats catch the shadows of the caster actors (a vehicle put into the environment).
     UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category="Lighting")
     TObjectPtr<UHarmonyShadowCatcherComponent> ShadowCatcherComponent;
 

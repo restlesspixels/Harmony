@@ -190,7 +190,8 @@ public:
 
     // Seconds a switch between variants takes: the splats fade from what is shown to the new variant (colour, opacity,
     // position and shape). 0 switches at once. Applies to every way of switching (these dropdowns, SetVariant, the Variant
-    // Manager); UHarmonyComponent::SetVariantWithDuration overrides it for one switch.
+    // Manager) in a game world; in the editor an option shows at once. UHarmonyComponent::SetVariantWithDuration
+    // overrides it for one switch (also in the editor).
     UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Variants", meta=(DisplayName="Transition Duration", ClampMin="0.0", UIMax="5.0", Units="s", EditCondition="IsTransitionShown()", EditConditionHides, HideEditConditionToggle))
     float TransitionDuration = 0.5f;
 

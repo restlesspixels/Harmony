@@ -4,6 +4,7 @@
 
 #include "CoreMinimal.h"
 #include "Engine/EngineTypes.h"
+#include "HarmonyCaptureFingerprint.h"        // FHarmonyCaptureFingerprint
 #include "HarmonyCaptureRig.h"                  // EHarmonyFloorReflectionBake
 #include "HarmonyTrainingEditorSubsystem.h"   // FHarmonyTrainingRequest
 #include "MoviePipelineOutputBase.h"
@@ -19,6 +20,12 @@ namespace HarmonyTrainingEditor
 {
 	struct FMrqCaptureState;
 	struct FMrqView;
+
+	/** A capture manifest's rendered_poses_hash: "<schema>:<16 hex digits>" over the COLMAP text of the poses that were
+	    rendered, that is every data line of cameras.txt and the pose line of every image in images.txt (comment lines and
+	    the POINTS2D lines are left out, so the text in memory and the files the capture wrote give the same hash). Two
+	    captures with the same hash were rendered from the same cameras. Empty when there is no pose. */
+	HARMONYTRAININGEDITOR_API FString HashRenderedPoses(const TArray<FString>& CamerasTxt, const TArray<FString>& ImagesTxt);
 }
 
 /** How UHarmonyTrainingMoviePipelineOutput builds the training init (Python: unreal.HarmonyTrainingInitMode.SAMPLER, ...). */
@@ -34,7 +41,7 @@ enum class EHarmonyTrainingInitMode : uint8
 	None
 };
 
-/** Whether a capture writes its dataset to the on-disk cache (Phase 6; Python: unreal.HarmonyTrainingCacheMode.PROJECT_DEFAULT ...). */
+/** Whether a capture writes its dataset to the on-disk cache (Python: unreal.HarmonyTrainingCacheMode.PROJECT_DEFAULT ...). */
 UENUM(BlueprintType)
 enum class EHarmonyTrainingCacheMode : uint8
 {
@@ -42,6 +49,46 @@ enum class EHarmonyTrainingCacheMode : uint8
 	ProjectDefault,
 	Always,
 	Never
+};
+
+/**
+ * Editor mode M4 (M2 gap G11, M4 gap G40, design 2.8): the part of a capture the Harmony output is working on, in the
+ * order the output runs them. Python: unreal.HarmonyCapturePart.
+ */
+UENUM(BlueprintType)
+enum class EHarmonyCapturePart : uint8
+{
+	/** No capture is rendering (or none of this output's). */
+	None,
+	/** The render is starting: Play In Editor, the engine and render warm-up, until the first frame arrives. */
+	Starting,
+	/** Frames arrive (Done of Total), then the last ones are converted and the dataset is built. */
+	Rendering,
+	/** The lighting probe, shadow proxy and floor reflection: one blocking capture, so a job's tick never sees it. */
+	Lighting,
+	/** Every pose is replayed for its depth (Done of Total, the translucency replay counted as a second pass). */
+	MeasuringDepth,
+	/** The starting splats, the manifest and the prune of older captures. */
+	Saving
+};
+
+/** What the Harmony output is capturing now (UHarmonyTrainingMoviePipelineOutput::GetLiveCaptureProgress). */
+USTRUCT(BlueprintType)
+struct HARMONYTRAININGEDITOR_API FHarmonyCaptureLiveProgress
+{
+	GENERATED_BODY()
+
+	/** GetLastCaptureCount() + 1 while it runs: a job compares it with its own render's, so another render is never taken
+	    for its own. */
+	UPROPERTY(BlueprintReadOnly, Category = "Harmony|Training") int64 CaptureSerial = 0;
+	UPROPERTY(BlueprintReadOnly, Category = "Harmony|Training") EHarmonyCapturePart Part = EHarmonyCapturePart::None;
+	/** Rendering: frames received; MeasuringDepth: images measured (the poses replayed over the depth pass and, when it
+	    runs, the translucency pass, spread over the passes: HarmonyTrainingEditor::DepthImagesDone). 0 for the other parts. */
+	UPROPERTY(BlueprintReadOnly, Category = "Harmony|Training") int32 Done = 0;
+	/** Rendering: the sequence's output frames (0 until the render says); MeasuringDepth: the capture's images (its views). */
+	UPROPERTY(BlueprintReadOnly, Category = "Harmony|Training") int32 Total = 0;
+	/** Seconds since the part started. */
+	UPROPERTY(BlueprintReadOnly, Category = "Harmony|Training") double PartSeconds = 0.0;
 };
 
 /** What the last finished UHarmonyTrainingMoviePipelineOutput produced (UHarmonyTrainingMoviePipelineOutput::GetLastCaptureResult). */
@@ -67,6 +114,10 @@ struct HARMONYTRAININGEDITOR_API FHarmonyTrainingCaptureResult
 	UPROPERTY(BlueprintReadOnly, Category = "Harmony|Training") int32 Height = 0;
 	UPROPERTY(BlueprintReadOnly, Category = "Harmony|Training") int32 Downscale = 1;
 	UPROPERTY(BlueprintReadOnly, Category = "Harmony|Training") int32 EvalInterval = 8;
+	/** 28 Nov 2026: the memory the dataset's views take when the capture ends (compressed with bKeepViewsCompressed), and
+	    what they would take uncompressed, in MiB. */
+	UPROPERTY(BlueprintReadOnly, Category = "Harmony|Training") float ViewMemoryMiB = 0.0f;
+	UPROPERTY(BlueprintReadOnly, Category = "Harmony|Training") float ViewMemoryRawMiB = 0.0f;
 	UPROPERTY(BlueprintReadOnly, Category = "Harmony|Training") double SceneScale = 0.0;
 	/** FHarmonyTrainingDataset::SparseDir (points3D of Init "colmap"); may be empty. */
 	UPROPERTY(BlueprintReadOnly, Category = "Harmony|Training") FString SparseDir;
@@ -108,14 +159,14 @@ struct HARMONYTRAININGEDITOR_API FHarmonyTrainingCaptureResult
 	    (and no DebugOutputDir) this is the cache folder. */
 	UPROPERTY(BlueprintReadOnly, Category = "Harmony|Training") FString DebugOutputDir;
 
-	/** Phase 6: the dataset cache folder this capture wrote (harmony_dataset.json + COLMAP + PNGs); empty when off. */
+	/** The dataset cache folder this capture wrote (harmony_dataset.json + COLMAP + PNGs); empty when off. */
 	UPROPERTY(BlueprintReadOnly, Category = "Harmony|Training") FString DatasetCacheDir;
 
-	/** Phase 7: the dataset carries loss masks (excluded actors / capture radius); fraction of rendered pixels masked. */
+	/** The dataset carries loss masks (excluded actors / capture radius); fraction of rendered pixels masked. */
 	UPROPERTY(BlueprintReadOnly, Category = "Harmony|Training") bool bMasked = false;
 	UPROPERTY(BlueprintReadOnly, Category = "Harmony|Training") double MaskedFraction = 0.0;
 
-	/** Phase 7: TrainSplat options the capture implies ({"cull_radius": m, "cull_boxes": [[...]]}), merged under the
+	/** TrainSplat options the capture implies ({"cull_radius": m, "cull_boxes": [[...]]}), merged under the
 	    training request's own keys by the hand-off, StartTrainingFromLastCapture, TrainLastCaptureBlocking and the cache. */
 	UPROPERTY(BlueprintReadOnly, Category = "Harmony|Training") FString CaptureTrainingOptionsJson;
 
@@ -125,13 +176,25 @@ struct HARMONYTRAININGEDITOR_API FHarmonyTrainingCaptureResult
 	UPROPERTY(BlueprintReadOnly, Category = "Harmony|Training") double SeedSeconds = 0.0;
 	UPROPERTY(BlueprintReadOnly, Category = "Harmony|Training") double FinalizeSeconds = 0.0;
 
+	/** Editor mode M4 (gap G39): seconds of each part of the capture (EHarmonyCapturePart), 0 for a part that did not run,
+	    -1 when the output never set up (no part was timed). The capture job writes them into the manifest's timing. */
+	UPROPERTY(BlueprintReadOnly, Category = "Harmony|Training") double StartPartSeconds = -1.0;
+	UPROPERTY(BlueprintReadOnly, Category = "Harmony|Training") double RenderPartSeconds = -1.0;
+	UPROPERTY(BlueprintReadOnly, Category = "Harmony|Training") double LightingPartSeconds = -1.0;
+	UPROPERTY(BlueprintReadOnly, Category = "Harmony|Training") double DepthPartSeconds = -1.0;
+	UPROPERTY(BlueprintReadOnly, Category = "Harmony|Training") double SavePartSeconds = -1.0;
+
 	/** bStartTraining: "" (not requested), "pending" (waiting for PIE to end), "started", or the start error. */
 	UPROPERTY(BlueprintReadOnly, Category = "Harmony|Training") FString TrainingStart;
+
+	/** Dataset cache folders the prune after this capture deleted (superseded captures beyond the project's limit, and
+	    failed captures); empty when nothing was deleted or the capture was not cached. */
+	UPROPERTY(BlueprintReadOnly, Category = "Harmony|Training") TArray<FString> PrunedCaches;
 };
 
 /**
  * MRQ (legacy pipeline) output that turns a capture render into a HarmonyTraining dataset in memory, without the PNG /
- * COLMAP round trip (CONTRACT_P4.md section 4, CPP-MRQ; notes/phase4_mrq.md, phase4_critic.md 2.1, 2.2, 2.4).
+ * COLMAP round trip.
  *
  *  1. Pose: at the centre temporal sample of every output frame (FWorldDelegates::OnWorldPostActorTick, because legacy
  *     MRQ never dispatches OnPostTick) the active cine camera of the player's view target is recorded: location (cm),
@@ -178,6 +241,12 @@ public:
 	/** Train / val split of the name-sorted images: index k is val when k % EvalInterval == 0 (<= 0: no val). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Dataset")
 	int32 EvalInterval = 8;
+
+	/** 28 Nov 2026: keep every view compressed in memory (lossless) during the capture and in the dataset it hands to
+	    training, which unpacks the few views it is about to use. About 3 MB a view at 1024 x 1024 instead of 10.5 MB
+	    (image, depth and background), so a capture of thousands of views fits. Off: every view stays uncompressed. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Dataset", AdvancedDisplay)
+	bool bKeepViewsCompressed = true;
 
 	/** Record the pose at the temporal sample nearest the shutter centre (Rotor's default); false: the first sample. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Dataset", AdvancedDisplay)
@@ -272,7 +341,7 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Training", AdvancedDisplay, meta = (EditCondition = "bStartTraining"))
 	float FrameBudgetMs = 33.0f;
 
-	// ---- Geometry (Phase 8) ----
+	// ---- Geometry ----
 
 	/** Store each view's depth at the dataset resolution (fp16 metres; 0 where masked, sky or not all sub-pixels have
 	    depth) for depth supervision (TrainSplat option depth_lambda). Needs the depth replay (InitMode != None). */
@@ -285,9 +354,10 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Geometry", meta = (EditCondition = "bCaptureDepth"))
 	bool bTranslucencyCoverage = true;
 
-	/** Phase 8b: replay every view once more with Unreal's roughness buffer visualisation and clear the depth on glossy
+	/** Replay every view once more with Unreal's roughness buffer visualisation and clear the depth on glossy
 	    pixels (roughness below GlossyRoughnessThreshold): reflections are learned as geometry behind the surface, which
-	    depth supervision would otherwise forbid. */
+	    depth supervision would otherwise forbid. Only the training depth is cleared: depth_opaque (the fallback mesh's)
+	    is saved before the clear. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Geometry", meta = (EditCondition = "bCaptureDepth"))
 	bool bGlossyDepthMask = true;
 
@@ -312,12 +382,12 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Geometry", meta = (EditCondition = "bCaptureDepth"))
 	bool bCaptureMaterialBuffers = true;
 
-	// ---- Background (Phase 7b) ----
+	// ---- Background ----
 
 	/** Render each view's sky (no primitives: atmosphere / clouds / fog only) and train with it composited behind the
 	    splats (render = splats + transmittance * sky): sky pixels are no longer painted with giant far splats, glass in
 	    front of the sky learns only its own tint and reflection, and UE's sky shows through at runtime. Far geometry stays
-	    splats (masked beyond a finite capture radius, Phase 7). */
+	    splats (masked beyond a finite capture radius). */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Background")
 	bool bCaptureBackground = true;
 
@@ -340,7 +410,7 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Exposure")
 	bool bDisableLensEffects = false;
 
-	// ---- Lighting probe (Phase 13) ----
+	// ---- Lighting probe ----
 
 	/** Also capture the scene's lighting from the rig's centre (a 360 degree HDR probe, lighting_probe.hdr in the dataset
 	    cache): the trained asset carries it and AHarmonyActor lights the level with it. Needs the dataset cache. */
@@ -361,7 +431,7 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Lighting Probe", meta = (EditCondition = "bCaptureLightingProbe"))
 	bool bCaptureShadowProxy = true;
 
-	/** Phase 16: also bake the floor's material around the rig's origin (roughness, specular, metallic from above, over the
+	/** Also bake the floor's material around the rig's origin (roughness, specular, metallic from above, over the
 	    shadow proxy's square) for the Harmony actor's floor reflections. Auto: only when a reflection would show; the
 	    decision and its numbers go to the log and lighting_probe.json. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Lighting Probe", meta = (EditCondition = "bCaptureLightingProbe"))
@@ -373,7 +443,7 @@ public:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Lighting Probe", meta = (EditCondition = "bCaptureLightingProbe"))
 	bool bMeasureLightingProbeNoise = true;
 
-	// ---- Dataset cache (Phase 6) ----
+	// ---- Dataset cache ----
 
 	/** Write the dataset (COLMAP text with the sampler's points, downscaled PNGs, harmony_dataset.json) to
 	    <project DatasetCacheRoot>/<name>, so it can be trained again without rendering (TrainFromCache /
@@ -384,6 +454,51 @@ public:
 	/** Cache folder name prefix (a timestamp is appended). Empty: the MRQ job name, else the map name. */
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Dataset Cache")
 	FString DatasetCacheName;
+
+	// ---- Harmony job (what the capture job tells the output about the capture; all empty for a preset or a script) ----
+
+	/** The capture rig this render is of: its excluded actors and capture radius make the masks, the lighting probe stands
+	    at its origin, and the dataset's manifest names it. The capture job sets it (the rig of the editor level; its copy
+	    in the render's world is found from it). Empty: the rig the camera cut shows, else the first rig in the level
+	    (with a warning). Leave it empty in a saved preset: it would point from the preset into a level. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Harmony Job", AdvancedDisplay)
+	TSoftObjectPtr<AHarmonyCaptureRig> CaptureRig;
+
+	/** Folder the dataset cache folder is made in (a capture rig's working directory). Empty: the project's Dataset Cache
+	    Root. Relative paths are relative to the project folder. Ignored while the project setting Ignore Rig Working
+	    Directories is on. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Harmony Job", AdvancedDisplay)
+	FString DatasetCacheRoot;
+
+	/** Id of the capture job this render belongs to (the manifest's job_id; every capture of one job has the same). The
+	    output pins its cache folder as "capturing" only while it captures. With an id a finished capture stays pinned as
+	    "job <id>", for the job to release when it finishes; without one the folder is let go when the capture is done. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Harmony Job", AdvancedDisplay)
+	FString JobId;
+
+	/** "base" or "option" (the manifest's role). Empty: a capture that is neither (a script's). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Harmony Job", AdvancedDisplay)
+	FString CaptureRole;
+
+	/** An option capture: the variant set, the option the scene shows, and the set's base option (the manifest's variant). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Harmony Job", AdvancedDisplay)
+	FName VariantSet;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Harmony Job", AdvancedDisplay)
+	FName VariantOption;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Harmony Job", AdvancedDisplay)
+	FName VariantBaseOption;
+
+	/** An option capture: the folder name of the base capture it belongs to, in the same root (the manifest's
+	    base_cache_name). */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Harmony Job", AdvancedDisplay)
+	FString BaseCacheName;
+
+	/** What the capture is made from, as the job took it from the editor's rig before it applied a variant (the
+	    manifest's fingerprint). Empty: the output takes it from the rig of the render's world when the capture ends. */
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Harmony Job", AdvancedDisplay)
+	FHarmonyCaptureFingerprint CaptureFingerprint;
 
 	// ---- Debug ----
 
@@ -407,7 +522,19 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Harmony|Training")
 	static int64 GetLastCaptureCount();
 
-	/** True while the last capture's in-memory dataset is held (until ReleaseLastCapture or the next capture). */
+	/** The capture rendering now: its serial (GetLastCaptureCount() + 1), part, images or poses done of the total, and the
+	    part's seconds; Part None when no capture is running. Game thread. (Editor mode M4, design 2.8.) */
+	UFUNCTION(BlueprintCallable, Category = "Harmony|Training")
+	static FHarmonyCaptureLiveProgress GetLiveCaptureProgress();
+
+	// ---- tests only (M4 Job.CaptureProgress, Job.ShotsChangedAtStart: the capture job without a render) ----
+	/** Fake: GetLiveCaptureProgress returns Progress (PartSeconds as given) until it is called again with null. */
+	static void SetLiveCaptureProgressForTest(const FHarmonyCaptureLiveProgress* Progress);
+	/** Fake: Result becomes the last capture's result (no dataset), as a finished capture's: GetLastCaptureCount goes up. */
+	static void PublishCaptureResultForTest(const FHarmonyTrainingCaptureResult& Result);
+
+	/** True while the last capture's in-memory dataset is held (until ReleaseLastCapture, a capture job that has started
+	    its training from it, or the start of the next capture). */
 	UFUNCTION(BlueprintCallable, Category = "Harmony|Training")
 	static bool HasLastCapture();
 
@@ -421,7 +548,7 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Harmony|Training")
 	static FString TrainLastCaptureBlocking(const FString& Init, int32 Steps, const FString& OutPly, const FString& OptionsJson);
 
-	/** Phase 6: loads the last capture's dataset cache from disk (LoadColmapDataset, val images included) and compares it
+	/** Loads the last capture's dataset cache from disk (LoadColmapDataset, val images included) and compares it
 	    with the in-memory dataset exactly (cameras, split, scene scale, every image byte). Returns "" when identical. */
 	UFUNCTION(BlueprintCallable, Category = "Harmony|Training")
 	static FString VerifyLastCaptureCache();
@@ -429,6 +556,15 @@ public:
 	/** Drops this process's reference to the last capture's dataset (a running session keeps its own). */
 	UFUNCTION(BlueprintCallable, Category = "Harmony|Training")
 	static void ReleaseLastCapture();
+
+	/** The manifest's rig.path for Rig, the rig of the render's world: the rig's path in the editor's level, as
+	    UHarmonyCaptureJobSubsystem::GetEditorRigPath gives it for the editor's rig, so the job's lookups find the capture.
+	    The render's copy has a path of its own (a World Partition level puts it in /Memory/<map>_<cell>), so it is never
+	    used while there is better: NamedRig (the output's CaptureRig, without a PIE prefix) when How is "explicit" or
+	    "explicit_fixup", or when Rig has its actor name in its map (the camera cut is on the rig the job named: Rig's level
+	    is NamedRig's map, or, for a World Partition cell in /Memory/, Rig's world is), else the rig's counterpart in the
+	    editor's level, else Rig's own path without the PIE prefix. Empty for no rig. */
+	static FString GetManifestRigPath(AHarmonyCaptureRig* Rig, const FString& How, const FSoftObjectPath& NamedRig);
 
 #if WITH_EDITOR
 	// UMoviePipelineSetting (public there, MoviePipelineSetting.h:99-104)
@@ -455,19 +591,31 @@ private:
 	void CapturePoseIfWanted();
 	bool BuildDataset();
 	void CaptureLightingProbeForDataset();
-	/** Phase 7: reads the render world's capture rig (excluded actors, capture radius) and turns masks on when needed. */
+	/** The copy of CaptureRig in the render's world: the pointer itself or its counterpart there (OutHow "explicit"), else
+	    its path rewritten for that world ("explicit_fixup"). Null, and OutHow empty, when CaptureRig is not set or names
+	    nothing in that world: the rig is then taken from the view target at the first pose (UseCaptureRigOfViewTarget). */
+	AHarmonyCaptureRig* ResolveCaptureRig(UWorld* PIEWorld, FString& OutHow);
+	/** No rig yet: the view target when it is a rig ("view_target"), else the first rig of the world, with a warning
+	    ("first_rig"), else none (a hand-made sequence in a level without a rig). */
+	void UseCaptureRigOfViewTarget(AActor* ViewTarget);
+	/** Keeps the capture's rig (State->Rig and what the manifest says of it) and warns when the level has more than one. */
+	void SetCaptureRig(AHarmonyCaptureRig* Rig, const TCHAR* How);
+	/** Reads the capture's rig (excluded actors, capture radius) and turns masks on when needed. */
 	void SetupMasks(UWorld* World);
-	/** Phase 7: one view's mask (excluded-actor replay + radius test) -> dataset alpha, mask PNG, masked depth = 0. */
+	/** One view's mask (excluded-actor replay + radius test) -> dataset alpha, mask PNG, masked depth = 0. */
 	bool ApplyViewMask(UWorld* World, const HarmonyTrainingEditor::FMrqView& View, TArray<float>& InOutDepthCm, FString& OutError);
-	/** Phase 8: one view's depth at the dataset resolution -> Dataset->Depths. */
+	/** One view's depth at the dataset resolution -> Dataset->Depths. */
 	void StoreViewDepth(const HarmonyTrainingEditor::FMrqView& View, const TArray<float>& DepthCm);
-	/** Phase 8: translucency sweep (time-sliced like TickDepth). Begin returns false when there is nothing to do. */
+	/** Translucency sweep (time-sliced like TickDepth). Begin returns false when there is nothing to do. */
 	bool BeginTranslucency(UWorld* World);
 	void TickTranslucency();
 	void EndTranslucency();
-	/** Phase 7b: one view's far scene / sky -> Dataset->Backgrounds (+ cache PNG). Phase 8b: glossy pixels -> depth 0. */
+	/** One view's far scene / sky -> Dataset->Backgrounds (+ cache PNG). Phase 8b: glossy pixels -> depth 0. */
 	bool CaptureViewBackground(UWorld* World, const HarmonyTrainingEditor::FMrqView& View, const TArray<float>& FarMaskFull, FString& OutError);
 	bool ApplyViewGlossy(UWorld* World, const HarmonyTrainingEditor::FMrqView& View, FString& OutError);
+	/** 27 Nov 2026: saves one view's depth as the depth_opaque channel (the fallback mesh's depth): before the glossy and
+	    glass clears. No-op without the channel. Counts its empty pixels for the capture's check. */
+	void WriteOpaqueDepth(const HarmonyTrainingEditor::FMrqView& View, const TArray<uint16>& Depth);
 	/** 15 Nov 2026: one view's roughness / reflectance / normal buffers -> the cache (bCaptureMaterialBuffers). */
 	bool CaptureViewMaterials(UWorld* World, const HarmonyTrainingEditor::FMrqView& View, FString& OutError);
 	FString ResolveInitDir() const;
