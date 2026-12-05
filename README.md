@@ -2,7 +2,7 @@
 
 Gaussian splats for Unreal Engine: capture a level, train it into a splat, and render splats alongside your Unreal content, all inside the editor.
 
-![A baked showroom rendered as a Gaussian splat in Unreal, with a real car mesh standing in it](Docs/Images/hero/vehicle-in-splat.jpg)
+![The Harmony editor mode: capture a level, train it into a splat on the GPU, compare it with the level, then export it](Docs/Images/hero/harmony-workflow.gif)
 
 > **Alpha.** Harmony is in active development. Settings and asset formats may change between releases.
 
@@ -53,13 +53,15 @@ Training runs on your GPU inside the editor. There is nothing else to install an
 
 Harmony draws splats in the editor and in packaged games on Windows and macOS, mixed with your meshes, lights, translucency and effects.
 
-![The same splat switching from its day look to its golden-hour variant](Docs/Images/hero/variant-day-golden-hour.jpg)
+![A baked showroom rendered as a Gaussian splat in Unreal, with a real car mesh standing in it](Docs/Images/hero/vehicle-in-splat.jpg)
 
 - Imports `.ply`, `.spz`, `.sog`, `.splat`, `.ksplat`, `.npz` and `.harmony`.
 - Meshes sit inside the splat with correct occlusion, and splats write depth for depth of field and TSR.
 - Splats keep their captured colours while Unreal content is tonemapped as usual.
 - Meshes you add are lit from the captured lighting, cast shadows onto the splat and reflect in glossy floors.
 - Variants switch with animated transitions, from the Details panel, Blueprint, Sequencer or the Variant Manager.
+
+![The same splat switching from its day look to its golden-hour variant](Docs/Images/hero/variant-day-golden-hour.jpg)
 
 ![The three composition modes: Integrated, Background Plate and Splats Only](Docs/Images/rendering/settings-composition-modes.jpg)
 
