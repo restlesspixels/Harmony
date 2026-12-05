@@ -49,7 +49,7 @@ Splats trained by Harmony carry the lighting they were captured with, so meshes 
 
 One asset can hold several looks, such as a time of day or material options. Switch them from the Details panel, Blueprint, Sequencer or the Variant Manager, with an animated fade between looks.
 
-![The same splat switching from its day look to its golden-hour variant](Images/hero/variant-day-golden-hour.jpg)
+![Switching a showroom splat between its Day and Dusk variants from Harmony mode's Preview step](Images/rendering/harmony-variants.gif)
 
 ## The important settings
 

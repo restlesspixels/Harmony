@@ -61,7 +61,7 @@ Harmony draws splats in the editor and in packaged games on Windows and macOS, m
 - Meshes you add are lit from the captured lighting, cast shadows onto the splat and reflect in glossy floors.
 - Variants switch with animated transitions, from the Details panel, Blueprint, Sequencer or the Variant Manager.
 
-![The same splat switching from its day look to its golden-hour variant](Docs/Images/hero/variant-day-golden-hour.jpg)
+![Switching a showroom splat between its Day and Dusk variants from Harmony mode's Preview step](Docs/Images/rendering/harmony-variants.gif)
 
 ![The three composition modes: Integrated, Background Plate and Splats Only](Docs/Images/rendering/settings-composition-modes.jpg)
 
