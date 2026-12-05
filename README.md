@@ -1,149 +1,90 @@
 # Harmony
 
-Gaussian splat rendering and scene baking for Unreal Engine. Import splats from common tools and render them alongside regular Unreal content, or bake an Unreal scene into a splat without leaving the editor.
+Gaussian splats for Unreal Engine: capture a level, train it into a splat, and render splats alongside your Unreal content, all inside the editor.
 
 ![A baked showroom rendered as a Gaussian splat in Unreal, with a real car mesh standing in it](Docs/Images/hero/vehicle-in-splat.jpg)
 
-> **Alpha.** Harmony is in active development. APIs, asset formats and settings may change between releases, so expect to update your project when you update the plugin.
+> **Alpha.** Harmony is in active development. Settings and asset formats may change between releases.
 
 **[Live demo](https://spacemonster.s3.us-east-1.amazonaws.com/harmony/demo/index.html)** · **[Video overview](https://youtu.be/ZiBRiuQxpFk)** · **[Documentation](Docs/README.md)** · **[Releases](https://github.com/restlesspixels/Harmony/releases)**
 
 ---
 
-## What Harmony does
+## 1. Unreal scene capture
 
-### 1. Renders Gaussian splats in Unreal
+The **Harmony** editor mode walks you through it: **Capture**, **Generate**, **Preview**, **Export**. Draw a camera area over the part of the level people will stand in, and Harmony places the cameras, renders every view and records the lighting.
 
-Harmony draws splats in the editor and in packaged games, mixed with your meshes, lights and effects.
+![Harmony mode on its Capture step, with the camera area and camera positions drawn in the level](Docs/Images/capture/harmony-mode-capture.jpg)
 
-- **Imports the common formats.** `.ply`, `.spz`, `.sog`, `.splat`, `.ksplat` and `.npz`, plus textured billboard (BB) splats. Assets are compressed on import by default, and can be decimated to a fraction of their splat count at import or later.
-- **Keeps the captured look.** Composition and tonemapping modes control how splats combine with Unreal content. By default Unreal content goes through the tonemapper and the splats keep the colours they were captured with.
-- **Integrates with depth and translucency.** Meshes sit inside the splat with correct occlusion. Splats can draw behind and in front of translucent surfaces, and they write scene depth for depth of field and temporal upscaling.
-- **Has performance controls.** Lower or dynamic splat resolution, temporal super resolution, CPU or GPU sorting, alpha, frustum and screen-size culling, and culling volumes.
-- **Switches variants with animated transitions.** One asset can hold several looks, such as time of day or material options. Switch them from the Details panel, Blueprint or Unreal's Variant Manager.
-- **Lights and grounds your meshes.** A lighting probe stored in the asset lights the level to match the splat. A shadow catcher draws mesh shadows onto the splats, and glossy floors can reflect your meshes.
+- Cameras fill the camera area automatically, and keep clear of walls and props.
+- Each view saves colour, depth, normals and roughness, plus a lighting probe, shadow and floor reflection data.
+- Variants (lighting levels, material swaps or Variant Manager sets) are captured into the same splat.
+- Captures are saved as a standard COLMAP dataset, so you can also train them in other tools.
 
-![The same baked showroom splat switching from its day look to its golden-hour variant](Docs/Images/hero/variant-day-golden-hour.jpg)
+![A sample of the images captured from the camera area](Docs/Images/capture/captured-frames.jpg)
 
-### 2. Bakes Unreal scenes into splats
+![One captured view: colour, depth, normals and roughness](Docs/Images/capture/frame-channels.jpg)
 
-Harmony captures an Unreal level and trains it into a Gaussian splat inside the editor. There are no external tools to install and no CUDA requirement.
-
-- **Capture rig.** Place a **Harmony Capture Rig**, size a box over the area viewers will stand in, and choose a camera pattern (grid, radial or jittered rows). Scrub through every shot before you render.
-- **In-editor GPU training with live preview.** One button renders the views, builds the dataset and trains the splat. Training runs in the background and you watch the splat sharpen in the viewport.
-- **Variants.** Bake material swaps or Variant Manager variants (for example a time of day) into the same asset as switchable options. This feature is experimental.
-- **Lighting capture.** The bake records a lighting probe, a shadow proxy and floor reflection data, so meshes you add later are lit, shadowed and reflected to match.
-- **Dataset export in COLMAP format.** Every capture is cached on disk as images, depth and COLMAP poses, ready to retrain or to use with an external trainer.
-- **Fallback meshes.** Build simplified, textured meshes of the same scene from the capture, in several triangle budgets.
+**[How scene capture works →](Docs/SceneCapture.md)**
 
 ---
 
-## Requirements
+## 2. In-engine 3DGS training
 
-| | |
-|---|---|
-| **Unreal Engine** | 5.9.0 exactly for this release. The binaries are tied to the engine build. |
-| **Splat rendering** | Windows (D3D12) and macOS (Apple Silicon and Intel), in the editor and in packaged games |
-| **Scene baking and fallback mesh builder** | Editor only, on Windows with an SM6-capable GPU (D3D12 or Vulkan). Tested on an RTX 3090-class GPU. |
-| **Project type** | Blueprint-only and C++ projects |
+Training runs on your GPU inside the editor. There is nothing else to install and no CUDA requirement. Watch the splat sharpen in the viewport while you keep working.
 
-Harmony ships as precompiled binaries. The macOS binaries are signed and notarised.
+![The trained splat beside the Unreal level it was captured from, from the same camera](Docs/Images/training/level-vs-splat.jpg)
+
+![Harmony mode on its Generate step, showing the trained splat at eye level](Docs/Images/training/harmony-mode-generate.jpg)
+
+- Set the training length and the most splats it may grow to; the panel shows the graphics memory that needs.
+- Train from an Unreal capture, or from your own COLMAP images.
+- A textured fallback mesh is built from the same capture, for platforms or distances where splats cost too much.
+- Compare the level with the splat or mesh side by side with linked cameras, and add a view wherever the splat looks wrong to train it in.
+- Export to `.harmony`, `.ply`, `.spz` or `.glb`.
+
+![The same view as the Unreal level, the trained splat and the fallback mesh](Docs/Images/training/level-splat-mesh.jpg)
+
+**[How training works →](Docs/Training.md)**
+
+---
+
+## 3. In-engine 3DGS rendering
+
+Harmony draws splats in the editor and in packaged games on Windows and macOS, mixed with your meshes, lights, translucency and effects.
+
+![The same splat switching from its day look to its golden-hour variant](Docs/Images/hero/variant-day-golden-hour.jpg)
+
+- Imports `.ply`, `.spz`, `.sog`, `.splat`, `.ksplat`, `.npz` and `.harmony`.
+- Meshes sit inside the splat with correct occlusion, and splats write depth for depth of field and TSR.
+- Splats keep their captured colours while Unreal content is tonemapped as usual.
+- Meshes you add are lit from the captured lighting, cast shadows onto the splat and reflect in glossy floors.
+- Variants switch with animated transitions, from the Details panel, Blueprint, Sequencer or the Variant Manager.
+
+![The three composition modes: Integrated, Background Plate and Splats Only](Docs/Images/rendering/settings-composition-modes.jpg)
+
+**[How rendering works →](Docs/SplatRendering.md)**
 
 ---
 
 ## Install
 
-There is no compile step. Close the editor first, then use either method.
-
-**From a release zip**
-
-1. Download the zip for your engine version from [Releases](https://github.com/restlesspixels/Harmony/releases), for example `Harmony-0.0.2-UE5.9.zip`.
-2. Extract it into `<YourProject>/Plugins/`. The zip contains a `Harmony` folder, so the plugin ends up at `<YourProject>/Plugins/Harmony/`.
-3. Open your project.
-
-**From git**
-
-Run this in your project folder:
+Download the zip for your engine version from [Releases](https://github.com/restlesspixels/Harmony/releases) and extract it into `<YourProject>/Plugins/`, or clone the engine branch:
 
 ```
 git clone -b ue5.9 https://github.com/restlesspixels/Harmony.git Plugins/Harmony
 ```
 
-The plugin is enabled by default. It also enables Unreal's Movie Render Queue and Variant Manager Content plugins, which it depends on. See [Installation](Docs/Rendering/01_Installation.md) for details.
-
----
-
-## Quick start: render a splat in 5 minutes
-
-1. Install the plugin as above and open your project.
-2. Drag a Gaussian splat file (for example a `.ply`) into the **Content Browser**. Harmony imports it as a Harmony Data Asset and saves it.
-3. Drag the new asset into the level viewport. This creates a **Harmony Actor** that shows the splat.
-4. Move and rotate the actor until the splat sits where you want it. Splats are rarely centred on their origin.
-5. Press **Play**.
-
-PLY files must be binary little-endian with spherical harmonics degree 3, which is what most 3D Gaussian splatting tools write by default. The full walkthrough is in [Render your first splat](Docs/Guides/01_RenderYourFirstSplat.md).
-
----
-
-## Documentation
-
-The full index is in [Docs/README.md](Docs/README.md).
-
-| Start here | |
-|---|---|
-| [Render your first splat](Docs/Guides/01_RenderYourFirstSplat.md) | Install, import a `.ply`, place it and play |
-| [Bake an Unreal scene](Docs/Guides/02_BakeAnUnrealScene.md) | Capture and train an interior, start to finish |
-| [Running on low-end hardware](Docs/Guides/03_LowEndHardware.md) | The settings that make splats cheaper to draw |
-
-| Rendering | |
-|---|---|
-| [Importing](Docs/Rendering/02_Importing.md) | Supported formats and their constraints |
-| [Placing splats](Docs/Rendering/03_PlacingSplats.md) | Harmony Actor, Harmony component, Harmony Volume |
-| [Rendering settings](Docs/Rendering/04_RenderingSettings.md) | Composition, tonemapping, performance and culling |
-| [Variants](Docs/Rendering/09_Variants.md) | Switching looks at runtime, with transitions |
-| [Lighting and shadows](Docs/Rendering/10_LightingAndShadows.md) | Lighting probe, shadow catcher, reflections |
-
-| Baking | |
-|---|---|
-| [Overview](Docs/Baking/01_Overview.md) | What baking is, what it needs and what it costs |
-| [Capture rig](Docs/Baking/02_CaptureRig.md) | View area, camera patterns, exclusions, exposure |
-| [Capture and train](Docs/Baking/03_CaptureAndTrain.md) | The buttons, progress and training options |
-| [Dataset cache](Docs/Baking/04_DatasetCache.md) | The COLMAP dataset and external trainers |
-| [Fallback mesh](Docs/Baking/07_FallbackMesh.md) | Building simplified meshes from a capture |
-
----
-
-## Supported formats
-
-| Extension | Format |
-|---|---|
-| `.ply` | Gaussian splat PLY (binary little-endian, SH degree 3), or BB splat PLY with its companion texture archives |
-| `.spz` | Niantic SPZ |
-| `.sog` | PlayCanvas SOG |
-| `.splat` | Packed binary splat |
-| `.ksplat` | GaussianSplats3D KSPLAT |
-| `.npz` | NumPy archive (quantised web-splat layout) |
-| `.harmony` | Harmony's own engine-version-independent asset file |
-
-See [Importing](Docs/Rendering/02_Importing.md) for the details of each format.
-
----
-
-## Showcase
+Then open your project. There is no compile step. See [Installation](Docs/Rendering/01_Installation.md) for details.
 
 | | |
 |---|---|
-| **Live demo (Windows and macOS)** | [Download the demo](https://spacemonster.s3.us-east-1.amazonaws.com/harmony/demo/index.html) |
-| **Video overview** | [Watch on YouTube](https://youtu.be/ZiBRiuQxpFk) |
+| **Unreal Engine** | 5.9.0 exactly. The binaries are tied to the engine build. |
+| **Rendering** | Windows (D3D12) and macOS, in the editor and in packaged games |
+| **Capture and training** | Editor only, Windows with an SM6-capable GPU |
 
-The demo includes Gaussian splat assets that are not part of this repository.
+New here? Start with [Render your first splat](Docs/Guides/01_RenderYourFirstSplat.md) or [Bake an Unreal scene](Docs/Guides/02_BakeAnUnrealScene.md). Everything else is in the [documentation](Docs/README.md).
 
 ---
 
-## Versions and releases
-
-- There is one branch per engine version, for example `ue5.9`. `main` follows the newest supported engine.
-- Each release is a tagged [GitHub Release](https://github.com/restlesspixels/Harmony/releases) with a zip named for the plugin and engine version, such as `Harmony-0.0.2-UE5.9.zip`.
-- The current release is **0.0.2 for Unreal Engine 5.9.0**. Binaries only load in the exact engine version they were built for.
-
-Harmony is made by [Restless Pixels](https://restlesspixels.com/harmony/). It is closed source and distributed as precompiled binaries.
+Harmony is made by [Restless Pixels](https://restlesspixels.com/harmony/). It is closed source and distributed as precompiled binaries. The current release is **0.0.2 for Unreal Engine 5.9.0**.

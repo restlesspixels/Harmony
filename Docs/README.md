@@ -1,8 +1,16 @@
 # Harmony documentation
 
-Harmony has two parts: a Gaussian splat renderer for Unreal Engine, and a scene baker that turns an Unreal level into a splat. If you are new, start with the guides. The Rendering and Baking sections are the reference.
+Harmony does three things: it captures an Unreal level, trains it into a Gaussian splat, and renders splats in Unreal. Each has an overview page. If you are new, start with those and the guides. The Rendering and Baking sections are the reference.
 
 For requirements, installation and release information, see the [main README](../README.md).
+
+## Overview
+
+| Page | What it covers |
+|---|---|
+| [Unreal scene capture](SceneCapture.md) | Harmony mode, camera areas, what a capture records and the main capture settings |
+| [In-engine 3DGS training](Training.md) | How training works, the main training settings, preview, fallback mesh and export |
+| [In-engine 3DGS rendering](SplatRendering.md) | How splats are drawn and composed, lighting, variants and the main rendering settings |
 
 ## Guides
 
