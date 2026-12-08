@@ -1,0 +1,17 @@
+{
+	"BuildId": "60738873",
+	"Modules": 
+	{
+		"Harmony": "libUnrealEditor-Harmony.dylib",
+		"HarmonyCapture": "libUnrealEditor-HarmonyCapture.dylib",
+		"HarmonyEditor": "libUnrealEditor-HarmonyEditor.dylib",
+		"HarmonyEditorMode": "libUnrealEditor-HarmonyEditorMode.dylib",
+		"HarmonyFallbackEditor": "libUnrealEditor-HarmonyFallbackEditor.dylib",
+		"HarmonyLicensing": "libUnrealEditor-HarmonyLicensing.dylib",
+		"HarmonyLicensingEditor": "libUnrealEditor-HarmonyLicensingEditor.dylib",
+		"HarmonyShaders": "libUnrealEditor-HarmonyShaders.dylib",
+		"HarmonyTraining": "libUnrealEditor-HarmonyTraining.dylib",
+		"HarmonyTrainingEditor": "libUnrealEditor-HarmonyTrainingEditor.dylib",
+		"HarmonyVariantManager": "libUnrealEditor-HarmonyVariantManager.dylib"
+	}
+}

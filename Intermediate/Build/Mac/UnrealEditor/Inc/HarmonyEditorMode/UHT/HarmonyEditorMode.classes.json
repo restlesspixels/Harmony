@@ -1,0 +1,27 @@
+{
+  "Classes": [
+    "HarmonyEdMode",
+    "HarmonyModeLibrary",
+    "HarmonyModeModel",
+    "HarmonyModeTestLibrary"
+  ],
+  "Structs": [
+    "HarmonyButtonView",
+    "HarmonyConsequence",
+    "HarmonyDetailLine",
+    "HarmonyFolderDropView",
+    "HarmonyMessageView",
+    "HarmonyNextStepView",
+    "HarmonyProgressData",
+    "HarmonyRowData",
+    "HarmonyStepperTab"
+  ],
+  "Enums": [
+    "EHarmonyButtonWeight",
+    "EHarmonyChipSize",
+    "EHarmonyModeDialogAnswer",
+    "EHarmonySceneView"
+  ],
+  "Delegates": [],
+  "ScriptNames": {}
+}
