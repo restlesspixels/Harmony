@@ -1,0 +1,45 @@
+{
+  "Classes": [
+    "HarmonyCaptureBoundsComponent",
+    "HarmonyCaptureFingerprintLibrary",
+    "HarmonyCaptureGridSampler",
+    "HarmonyCaptureRadialSampler",
+    "HarmonyCaptureRig",
+    "HarmonyCaptureSampleMarker",
+    "HarmonyLevelSettings",
+    "HarmonyLevelVisibilityVariantSource",
+    "HarmonyMaterialVariantSource",
+    "HarmonyTrainingOptionsLibrary",
+    "HarmonyVariantSource"
+  ],
+  "Structs": [
+    "HarmonyCaptureCustomView",
+    "HarmonyCaptureFingerprint",
+    "HarmonyCaptureJobSettings",
+    "HarmonyCaptureVariantSet",
+    "HarmonyCaptureVariantSkip",
+    "HarmonyCaptureVolumeInfo",
+    "HarmonyExternalVariant",
+    "HarmonyLevelFallbackSettings",
+    "HarmonyMaterialSavedSlot",
+    "HarmonyMaterialSavedSlots",
+    "HarmonyMaterialSwap",
+    "HarmonyMaterialVariantOption",
+    "HarmonyMaterialVariantSet",
+    "HarmonySublevelVariantOption",
+    "HarmonySublevelVariantSet",
+    "HarmonyVariantProbeOverride"
+  ],
+  "Enums": [
+    "EHarmonyCaptureExposure",
+    "EHarmonyCaptureRadiusMode",
+    "EHarmonyCaptureSamplingPattern",
+    "EHarmonyCaptureShotSet",
+    "EHarmonyFloorReflectionBake",
+    "EHarmonySplatBudgetSource",
+    "EHarmonyTrainingPace",
+    "EHarmonyVariantProbeStore"
+  ],
+  "Delegates": [],
+  "ScriptNames": {}
+}
