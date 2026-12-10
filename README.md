@@ -6,7 +6,7 @@ Gaussian splats for Unreal Engine: capture a level, train it into a splat, and r
 
 > **Alpha.** Harmony is in active development. Settings and asset formats may change between releases.
 
-**[Live demo](https://spacemonster.s3.us-east-1.amazonaws.com/harmony/demo/index.html)** · **[Video overview](https://youtu.be/ZiBRiuQxpFk)** · **[Documentation](Docs/README.md)** · **[Releases](https://github.com/restlesspixels/Harmony/releases)**
+**[Documentation](Docs/README.md)** · **[Releases](https://github.com/restlesspixels/Harmony/releases)**
 
 ---
 
