@@ -31,8 +31,8 @@ Splats already contain their final colours, so running them through Unreal's ton
 
 | Mode | Splat colours | Unreal content |
 |---|---|---|
-| **Early Masked** (default) | Exactly as captured | Tonemapped to match Unreal's tonemapper |
-| **Tonemap Compensation** | Approximately as captured | Tonemapped by Unreal as normal. Cheaper. |
+| **Early Masked** | Exactly as captured | Tonemapped to match Unreal's tonemapper |
+| **Tonemap Compensation** (default) | Approximately as captured | Tonemapped by Unreal as normal. Cheaper. |
 | **Stock Tonemapping** | Tonemapped like any other pixel | Tonemapped by Unreal as normal |
 
 ## Lighting, shadows and reflections
@@ -65,6 +65,7 @@ Project-wide settings are in **Edit > Project Settings > Plugins > Harmony**. Pe
 | **Splat Min Alpha** | Project | Skips faint splats. Raising it removes haze and floaters and speeds things up. |
 | **Opacity Scale** and **Splat Scale** | Component | Make one splat more or less solid, and its splats larger or smaller. |
 | **Camera Near Fade** | Component | Fades out splats very close to the camera, so it can pass through them cleanly. |
+| **Depth Write** | Component | Writes splat depth for depth of field, fog and TSR. Off (**None**) by default, which is faster. |
 | **Splat Depth Offset** | Component | Pushes splats back in depth so meshes standing on the splat's ground are not cut into. |
 | **Variant** and **Transition Duration** | Component | Which look is shown, and how long a switch takes. |
 

@@ -39,6 +39,7 @@
     "EHarmonyAssetEncoding",
     "EHarmonyCompositionMode",
     "EHarmonyCompressionPreset",
+    "EHarmonyDepthWriteMode",
     "EHarmonyFallbackOptionKind",
     "EHarmonyLightScene",
     "EHarmonyPrimitiveRepresentation",

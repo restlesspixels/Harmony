@@ -22,7 +22,7 @@ PRAGMA_DISABLE_DEPRECATION_WARNINGS
 struct Z_Construct_UScriptStruct_FHarmonyAlphaFadeSettings_Statics;
 HARMONY_API UScriptStruct* Z_Construct_UScriptStruct_FHarmonyAlphaFadeSettings(ETypeConstructPhase);
 
-#define FID_HostProject_Plugins_Harmony_Source_Harmony_Public_HarmonyComponent_h_21_GENERATED_BODY \
+#define FID_HostProject_Plugins_Harmony_Source_Harmony_Public_HarmonyComponent_h_31_GENERATED_BODY \
 	friend struct ::Z_Construct_UScriptStruct_FHarmonyAlphaFadeSettings_Statics; \
 	UE_NODEBUG static UScriptStruct* StaticStruct() { return Z_Construct_UScriptStruct_FHarmonyAlphaFadeSettings(ETypeConstructPhase::Inner); }
 
@@ -34,7 +34,7 @@ struct FHarmonyAlphaFadeSettings;
 struct Z_Construct_UScriptStruct_FHarmonyDepthOffsetSettings_Statics;
 HARMONY_API UScriptStruct* Z_Construct_UScriptStruct_FHarmonyDepthOffsetSettings(ETypeConstructPhase);
 
-#define FID_HostProject_Plugins_Harmony_Source_Harmony_Public_HarmonyComponent_h_39_GENERATED_BODY \
+#define FID_HostProject_Plugins_Harmony_Source_Harmony_Public_HarmonyComponent_h_49_GENERATED_BODY \
 	friend struct ::Z_Construct_UScriptStruct_FHarmonyDepthOffsetSettings_Statics; \
 	UE_NODEBUG static UScriptStruct* StaticStruct() { return Z_Construct_UScriptStruct_FHarmonyDepthOffsetSettings(ETypeConstructPhase::Inner); }
 
@@ -43,7 +43,7 @@ struct FHarmonyDepthOffsetSettings;
 // ********** End ScriptStruct FHarmonyDepthOffsetSettings *****************************************
 
 // ********** Begin Class UHarmonyComponent ********************************************************
-#define FID_HostProject_Plugins_Harmony_Source_Harmony_Public_HarmonyComponent_h_63_RPC_WRAPPERS_NO_PURE_DECLS \
+#define FID_HostProject_Plugins_Harmony_Source_Harmony_Public_HarmonyComponent_h_73_RPC_WRAPPERS_NO_PURE_DECLS \
 	DECLARE_FUNCTION(execGetVariantOptionNames); \
 	DECLARE_FUNCTION(execGetVariantSetNames); \
 	DECLARE_FUNCTION(execClearVariants); \
@@ -58,7 +58,7 @@ struct FHarmonyDepthOffsetSettings;
 struct Z_Construct_UClass_UHarmonyComponent_Statics;
 HARMONY_API UClass* Z_Construct_UClass_UHarmonyComponent(ETypeConstructPhase);
 
-#define FID_HostProject_Plugins_Harmony_Source_Harmony_Public_HarmonyComponent_h_63_INCLASS_NO_PURE_DECLS \
+#define FID_HostProject_Plugins_Harmony_Source_Harmony_Public_HarmonyComponent_h_73_INCLASS_NO_PURE_DECLS \
 private: \
 	friend struct ::Z_Construct_UClass_UHarmonyComponent_Statics; \
 	friend HARMONY_API UClass* ::Z_Construct_UClass_UHarmonyComponent(ETypeConstructPhase); \
@@ -67,7 +67,7 @@ public: \
 	DECLARE_SERIALIZER(UHarmonyComponent)
 
 
-#define FID_HostProject_Plugins_Harmony_Source_Harmony_Public_HarmonyComponent_h_63_ENHANCED_CONSTRUCTORS \
+#define FID_HostProject_Plugins_Harmony_Source_Harmony_Public_HarmonyComponent_h_73_ENHANCED_CONSTRUCTORS \
 	/** Deleted move- and copy-constructors, should never be used */ \
 	UHarmonyComponent(UHarmonyComponent&&) = delete; \
 	UHarmonyComponent(const UHarmonyComponent&) = delete; \
@@ -77,13 +77,13 @@ public: \
 	NO_API virtual ~UHarmonyComponent();
 
 
-#define FID_HostProject_Plugins_Harmony_Source_Harmony_Public_HarmonyComponent_h_60_PROLOG
-#define FID_HostProject_Plugins_Harmony_Source_Harmony_Public_HarmonyComponent_h_63_GENERATED_BODY \
+#define FID_HostProject_Plugins_Harmony_Source_Harmony_Public_HarmonyComponent_h_70_PROLOG
+#define FID_HostProject_Plugins_Harmony_Source_Harmony_Public_HarmonyComponent_h_73_GENERATED_BODY \
 PRAGMA_DISABLE_DEPRECATION_WARNINGS \
 public: \
-	FID_HostProject_Plugins_Harmony_Source_Harmony_Public_HarmonyComponent_h_63_RPC_WRAPPERS_NO_PURE_DECLS \
-	FID_HostProject_Plugins_Harmony_Source_Harmony_Public_HarmonyComponent_h_63_INCLASS_NO_PURE_DECLS \
-	FID_HostProject_Plugins_Harmony_Source_Harmony_Public_HarmonyComponent_h_63_ENHANCED_CONSTRUCTORS \
+	FID_HostProject_Plugins_Harmony_Source_Harmony_Public_HarmonyComponent_h_73_RPC_WRAPPERS_NO_PURE_DECLS \
+	FID_HostProject_Plugins_Harmony_Source_Harmony_Public_HarmonyComponent_h_73_INCLASS_NO_PURE_DECLS \
+	FID_HostProject_Plugins_Harmony_Source_Harmony_Public_HarmonyComponent_h_73_ENHANCED_CONSTRUCTORS \
 private: \
 PRAGMA_ENABLE_DEPRECATION_WARNINGS
 
@@ -94,6 +94,16 @@ class UHarmonyComponent;
 
 #undef CURRENT_FILE_ID
 #define CURRENT_FILE_ID FID_HostProject_Plugins_Harmony_Source_Harmony_Public_HarmonyComponent_h
+
+// ********** Begin Enum EHarmonyDepthWriteMode ****************************************************
+#define FOREACH_ENUM_EHARMONYDEPTHWRITEMODE(op) \
+	op(EHarmonyDepthWriteMode::None) \
+	op(EHarmonyDepthWriteMode::Average) 
+
+enum class EHarmonyDepthWriteMode : uint8;
+template<> struct TIsUEnumClass<EHarmonyDepthWriteMode> { enum { Value = true }; };
+template<> UE_NODEBUG HARMONY_NON_ATTRIBUTED_API UEnum* StaticEnum<EHarmonyDepthWriteMode>();
+// ********** End Enum EHarmonyDepthWriteMode ******************************************************
 
 // ********** Begin Enum EHarmonySplatDepthOffsetMode **********************************************
 #define FOREACH_ENUM_EHARMONYSPLATDEPTHOFFSETMODE(op) \

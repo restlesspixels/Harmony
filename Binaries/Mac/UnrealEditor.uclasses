@@ -1,5 +1,5 @@
 {
-  "BuildId": "60738873",
+  "BuildId": "61469031",
   "Modules": {
     "Harmony": {
       "Classes": [
@@ -42,6 +42,7 @@
         "EHarmonyAssetEncoding",
         "EHarmonyCompositionMode",
         "EHarmonyCompressionPreset",
+        "EHarmonyDepthWriteMode",
         "EHarmonyFallbackOptionKind",
         "EHarmonyLightScene",
         "EHarmonyPrimitiveRepresentation",

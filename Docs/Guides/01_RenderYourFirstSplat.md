@@ -84,13 +84,13 @@ Harmony's defaults are chosen so a splat looks the way it was captured, and stil
 | Setting | Default | What it does |
 |---|---|---|
 | **Composition** | Integrated | How splats combine with Unreal content. Integrated draws splats both behind and in front of Unreal geometry and translucency, with feathered edges between them. |
-| **Tonemapping Mode** | Early Masked | How Unreal's tonemapper treats splats. Early Masked tonemaps Unreal content but leaves the splats alone, so they keep their captured colours. |
+| **Tonemapping Mode** | Tonemap Compensation | How Unreal's tonemapper treats splats. Tonemap Compensation brightens the splats beforehand so that, once Unreal has tonemapped the frame, they land close to their captured colours. |
 
-A splat already has its final colours baked in. If Unreal's tonemapper ran over it a second time, it would look more contrasty and more saturated than the capture. The default avoids that. Auto exposure also ignores the splat pixels in this mode, so a bright splat does not darken the rest of your scene.
+A splat already has its final colours baked in. If Unreal's tonemapper ran over it a second time, it would look more contrasty and more saturated than the capture. The default makes up for that. Auto exposure also ignores the splat pixels in this mode, so a bright splat does not darken the rest of your scene.
 
 If the splat looks wrong:
 
-- **Colours look crushed or over-saturated.** Check that **Tonemapping Mode** has not been changed to **Stock Tonemapping**.
+- **Colours look crushed or over-saturated.** Check that **Tonemapping Mode** has not been changed to **Stock Tonemapping**. If very bright, vivid colours look washed out, try **Early Masked**, which keeps splat colours exactly.
 - **Your meshes look too dark or too bright next to the splat.** The level's exposure doesn't match the splat. A fixed exposure in a post-process volume is the usual fix. For splats baked with Harmony, the Harmony Lighting component does this for you. See [Lighting and shadows](../Rendering/10_LightingAndShadows.md).
 - **The splat draws over a mesh that should be in front, or the other way round.** See the **Depth Offset** settings in [Placing splats](../Rendering/03_PlacingSplats.md).
 

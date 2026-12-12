@@ -306,6 +306,13 @@ private:
 		// Splat raster scale for the frame being rendered, sent by the game thread with that frame.
 		float FrameSplatResolutionScale = 1.0f;
 		bool bAnyComponentSkipsDepthToScene = false;
+		// A component with Depth Write on and Shadow Uses Splat Depth: the shadow catcher reads the average depth.
+		bool bAnyComponentShadowUsesSplatDepth = false;
+		// Every depth-writing component offsets its splats' depth by the same rule (DepthOffsetSettings and transform),
+		// so the offset can be undone per pixel: the angle-encoded average depth needs it.
+		bool bDepthOffsetRuleShared = false;
+		FVector4d DepthOffsetHeightPlane = FVector4d(0.0, 0.0, 0.0, 0.0);   // world: height above the offset's ground
+		FVector4f DepthOffsetParams = FVector4f(0.0f, 1.0f, 0.0f, 0.0f);    // x: max offset, y: fade height, z: 1 = ground-weighted
 		FBufferRHIRef SplatPosRadiusBufferRHI;
 		FShaderResourceViewRHIRef SplatPosRadiusSRV;
 		FBufferRHIRef SplatOutputIndexBufferRHI;

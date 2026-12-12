@@ -8,6 +8,16 @@
 class UHarmonyDataAsset;
 class UHarmonyVariantSelection;
 
+// How a component's splats write depth, for Unreal (depth of field, fog, TSR) and for Harmony's depth-based effects.
+UENUM(BlueprintType)
+enum class EHarmonyDepthWriteMode : uint8
+{
+    // No depth: the fastest. Depth of field and fog treat the splats as whatever is behind them.
+    None UMETA(DisplayName="None"),
+    // The opacity-weighted average depth of the splats in each pixel.
+    Average UMETA(DisplayName="Average")
+};
+
 UENUM(BlueprintType)
 enum class EHarmonySplatDepthOffsetMode : uint8
 {
@@ -94,11 +104,15 @@ public:
     UPROPERTY(EditAnywhere, Category="Gaussian Splat", meta=(DisplayName="Depth Offset"))
     FHarmonyDepthOffsetSettings DepthOffsetSettings;
 
-    // Allows this component's background splats to contribute to Harmony's background depth estimate,
-    // SceneDepth, and the matching camera-relative scene velocity used for temporal reprojection.
-    // This currently affects the main splat layer.
-    UPROPERTY(EditAnywhere, Category="Gaussian Splat", meta=(DisplayName="Write Depth To Scene", ToolTip="Write this component's representative splat depth after standard translucency, before depth-driven post effects such as DOF and TSR."))
-    bool bWriteDepthToScene = true;
+    // Writes this component's splat depth into SceneDepth (with the matching camera-relative velocity) after standard
+    // translucency, before depth-driven post effects such as DOF and TSR. None, the default, costs nothing.
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Gaussian Splat", meta=(DisplayName="Depth Write", ToolTip="None: no splat depth (fastest); depth of field and fog treat the splats as whatever is behind them. Average: the opacity-weighted average depth of the splats in each pixel, for depth of field, fog and other depth-based effects."))
+    EHarmonyDepthWriteMode DepthWriteMode = EHarmonyDepthWriteMode::None;
+
+    // The shadow catcher leaves splats that are clearly nearer than the shadowed floor unshadowed, so a splat object in
+    // front of a shadow keeps its own colour. Reads the splat depth, so it needs Depth Write.
+    UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="Gaussian Splat", meta=(DisplayName="Shadow Uses Splat Depth", EditCondition="DepthWriteMode != EHarmonyDepthWriteMode::None", EditConditionHides, ToolTip="The shadow catcher skips splats that are clearly nearer than the shadowed floor, so a splat object in front of a shadow is not darkened. Needs Depth Write."))
+    bool bShadowUsesSplatDepth = true;
 
     // The option shown per variant set of the asset (set name -> option name). A set that is not
     // listed, or lists its base option or an unknown option, shows the base splats. Edit here, call SetVariant (Blueprint,

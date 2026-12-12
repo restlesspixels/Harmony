@@ -656,6 +656,8 @@ BEGIN_SHADER_PARAMETER_STRUCT(FTrianglePassParams, )
     SHADER_PARAMETER_SAMPLER(SamplerState, BackgroundDepthPointClampSampler)
     SHADER_PARAMETER_SAMPLER(SamplerState, OpaqueSceneDepthPointClampSampler)
     RENDER_TARGET_BINDING_SLOTS()
+    // 1 = the early proxy accumulates the average depth angle-encoded in 8-bit channels (see s0.usf EncodeAngleDepth)
+    SHADER_PARAMETER(uint32, AverageDepthAngleEncoded)
     SHADER_PARAMETER(uint32, BackgroundDepthWriteTrueDepth)
     SHADER_PARAMETER(float, LateSplatsCentreCullPadding)
 END_SHADER_PARAMETER_STRUCT()
@@ -1012,6 +1014,12 @@ BEGIN_SHADER_PARAMETER_STRUCT(FHarmonyNormalizeBackgroundAverageDepthPassParams,
     SHADER_PARAMETER_STRUCT(FScreenPassTextureViewportParameters, NormalizeOutput)
     SHADER_PARAMETER_RDG_TEXTURE(Texture2D, NormalizeAccumTexture)
     SHADER_PARAMETER_SAMPLER(SamplerState, NormalizePointClampSampler)
+    // Angle-encoded accumulation (AverageDepthAngleEncoded): it holds the offset depth only, and the true depth is
+    // recovered per pixel by undoing the components' shared depth offset rule.
+    SHADER_PARAMETER(uint32, NormalizeAngleEncoded)
+    SHADER_PARAMETER(uint32, NormalizeWriteTrueDepth)
+    SHADER_PARAMETER(FVector4f, NormalizeDepthOffsetHeightPlane)   // translated world: height above the offset's ground
+    SHADER_PARAMETER(FVector4f, NormalizeDepthOffsetParams)        // x: max offset, y: fade height, z: 1 = ground-weighted
     RENDER_TARGET_BINDING_SLOTS()
 END_SHADER_PARAMETER_STRUCT()
 

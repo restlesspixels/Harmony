@@ -71,7 +71,10 @@ Select the actor and look under **Gaussian Splat** in the Details panel. These s
 | **Splat Data Asset** | None | The asset to draw. |
 | **Opacity Scale** | 1.0 | Multiplies every splat's opacity (0 to 4). Below 1 the splat becomes see-through; above 1 it becomes denser, which can fill thin, wispy areas. |
 | **Splat Scale** | 1.0 | Multiplies every splat's size on screen (0 to 4). Slightly above 1 can close small gaps; below 1 gives a pointillist look. |
-| **Write Depth To Scene** | On | Writes the splat's depth into Unreal's scene depth after translucency has been drawn. Depth of field and temporal upscaling (TSR) then treat splat pixels at their real distance. Turn it off if a depth-based effect should ignore this splat. |
+| **Depth Write** | None | **None** writes no splat depth and is the fastest: depth of field and fog treat the splat as whatever is behind it. **Average** writes the average depth of the splats at each pixel into Unreal's scene depth, after translucency has been drawn, so depth of field, fog and temporal upscaling (TSR) treat splat pixels at their real distance. Average costs extra GPU time while the camera moves. |
+| **Shadow Uses Splat Depth** | On | Shown when **Depth Write** is **Average**. Harmony's ground shadow skips splats that are clearly nearer than the ground, so a splat object standing in front of a shadow is not darkened. |
+
+> **Upgrading from 0.0.5 or earlier:** **Depth Write** replaces **Write Depth To Scene**, which was on by default. Splats already in your levels now start at **None**. If you use depth of field or fog with splats, set **Depth Write** to **Average**.
 
 **Opacity Scale** and **Splat Scale** can be animated. In Sequencer, add the actor (or its Harmony component), click **+ Track** and choose either property. In Blueprint, use **Set Opacity Scale** and **Set Splat Scale**. Keying **Splat Scale** from about 0.15 up to 1 makes a scene grow from separate splats into a solid image, which is a quick way to show viewers that they are looking at a splat.
 
