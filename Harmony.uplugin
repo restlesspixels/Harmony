@@ -1,7 +1,7 @@
 {
 	"FileVersion": 3,
-	"Version": 5,
-	"VersionName": "0.0.5",
+	"Version": 6,
+	"VersionName": "0.0.6",
 	"FriendlyName": "Harmony",
 	"Description": "Harmony Gaussian splat rendering using UE5 RHI",
 	"Category": "Rendering",

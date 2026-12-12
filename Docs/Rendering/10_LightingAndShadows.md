@@ -192,7 +192,7 @@ The settings in the tables above can also be read and written from Blueprint. **
 3. Place your object at the stand.
 4. Tag the object `HarmonyShadowCaster`.
 5. Check **Lighting Status**, **Shadow Status** and **Reflection Status** on the Harmony Actor's components.
-6. Leave **Tonemapping Mode** on **Early Masked** so the splat keeps its captured colours while the object is tonemapped normally. See [Rendering settings](04_RenderingSettings.md#tonemapping).
+6. Leave **Tonemapping Mode** on **Tonemap Compensation**, so the splat stays close to its captured colours while the object is tonemapped normally. See [Rendering settings](04_RenderingSettings.md#tonemapping).
 
 ---
 
@@ -200,7 +200,7 @@ The settings in the tables above can also be read and written from Blueprint. **
 
 - **Baked assets only, for the most part.** Lighting, sun shadows, ground-following shadows and reflections all need data from the Harmony Capture Rig.
 - **One probe, one place.** The lighting is measured at the rig's centre. Objects far from the stand are lit as if they were at it, so the match gets worse with distance.
-- **Shadows fall on the ground only.** They are drawn on the shadow proxy's height map or on a plane. Casters do not shadow splat walls or other splat objects. Objects in the splat do not cast shadows onto your meshes.
+- **Shadows fall on the ground only.** They are drawn on the shadow proxy's height map or on a plane. Casters do not shadow splat walls or other splat objects. If a splat object in front of a shadow is darkened by it, set **Depth Write** to **Average** on the Harmony component. Objects in the splat do not cast shadows onto your meshes.
 - **Reflections are on the floor plane only.** Splat walls, windows and car paint in the splat do not reflect your objects.
 - **Only casters count.** Actors not in **Casters** and not tagged cast no shadow or reflection on the splat.
 - **One sky light per world.** In **Auto**, a level sky light switches Harmony's lighting off. Two Harmony Actors with probes in one level cannot both light it. Harmony does not choose between them: each creates its own sky light, and its own sun if the probe has one. Unreal uses only the most recently enabled sky light, so which probe wins depends on the order the actors started lighting, while every sun they create lights the level. Set **Light Scene** and **Sun Light** to **Off** on all but one.

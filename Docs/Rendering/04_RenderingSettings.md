@@ -87,27 +87,27 @@ If Unreal's tonemapper is simply applied to splat pixels, the splat goes through
 
 | Mode | Splat colours | Unreal content | Cost |
 |---|---|---|---|
-| **Early Masked** (default) | Exactly as captured | Tonemapped by Harmony's own pass, built to match Unreal's | Extra passes for the mask and tonemap |
-| **Tonemap Compensation** | Approximately as captured | Tonemapped by Unreal as normal | Very small |
+| **Early Masked** | Exactly as captured | Tonemapped by Harmony's own pass, built to match Unreal's | Extra passes for the mask and tonemap |
+| **Tonemap Compensation** (default) | Approximately as captured | Tonemapped by Unreal as normal | Very small |
 | **Stock Tonemapping** | Tonemapped like any other pixel, so they change | Tonemapped by Unreal as normal | None |
 
 ![The same view in Early Masked, Tonemap Compensation and Stock Tonemapping. Stock Tonemapping runs the already-tonemapped splat through the tonemapper again and washes it out](../Images/rendering/settings-tonemapping-modes.jpg)
 
-### Early Masked (default)
+### Early Masked
 
 Harmony builds a per-pixel mask of where Unreal content is, and runs its own tonemap pass on those pixels only. Unreal's own tonemapper then passes the image through unchanged. Splat pixels are never touched, so they keep exactly the colours they were captured with.
 
 Harmony's pass follows the view's exposure, film curve, colour grading and bloom, and aims to match what the stock tonemapper would have produced for the Unreal pixels.
 
-Choose it when the splat's look must be preserved exactly, which is nearly always the case for splats baked with the Harmony Capture Rig, where lit meshes are meant to match the splat. It is the most accurate mode and the most expensive. Its quality depends on the mask, which has its own [tuning settings](#masking-early-masked-only).
+Choose it when the splat's colours must be preserved exactly. It is the most accurate mode for splat colour and the most expensive. Glass and other translucency drawn over splats can look pale or washed out in this mode. Its quality depends on the mask, which has its own [tuning settings](#masking-early-masked-only).
 
-### Tonemap Compensation
+### Tonemap Compensation (default)
 
 Unreal's tonemapper runs over the whole frame as usual. Before that, Harmony brightens ("pre-expands") the splat colours with the inverse of the tone curve, so that after tonemapping they land roughly where they started.
 
 It needs no mask and no replacement pass, so it is cheap and cannot produce mask edge artefacts. The price is accuracy: the inverse is an approximation. Very bright or very saturated splat colours can drift, and anything else in Unreal's post-process chain (colour grading, bloom) acts on the splats as well as on the meshes.
 
-Choose it when Early Masked is too expensive for your target hardware, when you see mask artefacts you cannot tune out, or when you actually want your post-process grade applied to everything.
+It is the default because it handles glass and other translucency over splats well, costs little, and grades the splats and your meshes together. If a splat has very bright, vivid colours that look washed out, try Early Masked.
 
 ### Stock Tonemapping
 
@@ -121,9 +121,9 @@ In **Early Masked** and **Tonemap Compensation**, Harmony also removes splat pix
 
 | Situation | Use |
 |---|---|
-| A splat baked with Harmony, with Unreal objects lit to match | **Early Masked** |
-| An imported splat that must look like its source footage | **Early Masked** |
-| Low-end hardware, or mask artefacts around glass, hair or particles | **Tonemap Compensation** |
+| Most scenes, including splats baked with Harmony with Unreal objects lit to match | **Tonemap Compensation** |
+| Glass, hair or particles in front of splats, or low-end hardware | **Tonemap Compensation** |
+| A splat whose colours must match its source footage exactly | **Early Masked** |
 | You want one colour grade over splats and meshes alike | **Tonemap Compensation** or **Stock Tonemapping** |
 | Checking what the raw result looks like | **Stock Tonemapping** |
 
@@ -256,7 +256,7 @@ Culling removes whole splats before they are sorted and drawn. Fewer splats mean
 | Category | Setting | Default | What it does |
 |---|---|---|---|
 | Draw > General | **Splat Pixel Radius** | 1.0 | Scales every splat's size on screen (0 to 2), for all splats in the project. For one splat, use **Splat Scale** on its component. |
-| Draw > Depth | **Depth Write Coverage Threshold** | 0.1 | How solid the splats at a pixel must be before depth is written there (for components with **Write Depth To Scene** on). Raise it if depth of field or TSR reacts to faint splat haze. |
+| Draw > Depth | **Depth Write Coverage Threshold** | 0.1 | How solid the splats at a pixel must be before depth is written there (for components with **Depth Write** set to **Average**). Raise it if depth of field or TSR reacts to faint splat haze. |
 | Draw > Background | **Treat Early Background Splats as Opaque** | Off | Treats any pixel the early splat stage touched as fully covered. Meant for enclosing captures viewed from inside, where thin spots would otherwise let the level behind show through. |
 | Draw > Fragment Alpha | **Splat Tail Cutoff** | 1.8 | How far each splat's soft edge extends (0.1 to 6). Higher is softer and fuller but draws more pixels. Lower is faster and crisper, and can open gaps. |
 | Draw > Fragment Alpha | **Fragment Min Alpha** | 0 | Pixels of a splat fainter than this are not drawn. A small value such as 0.02 cuts overdraw from splat edges; too high makes splats look thin and harsh. |

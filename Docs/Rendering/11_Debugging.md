@@ -29,7 +29,7 @@ In a level viewport, open the **View Mode** menu (the button that normally says 
 |---|---|---|
 | **Harmony Scene Coverage Mask** | The mask that separates Unreal content from splat pixels for **Early Masked** tonemapping. See [below](#reading-the-scene-coverage-mask). | Find halos, fringes or flicker where meshes, glass or particles meet splats. |
 | **Harmony Separate Translucency** | The translucency Unreal rendered separately. | Check whether a translucent surface is being seen by Harmony at all. |
-| **Harmony Scene Depth (opaque + splats)** | Scene depth after Harmony has written splat depth into it. | Check **Write Depth To Scene**, and see what depth of field and TSR receive. |
+| **Harmony Scene Depth (opaque + splats)** | Scene depth after Harmony has written splat depth into it. | Check **Depth Write**, and see what depth of field and TSR receive. |
 | **Harmony Splat Overdraw** | A heat map of how many splat fragments were drawn at each pixel. | Find where the GPU time goes. |
 | **Harmony Splat Opacity Waste** | A heat map of how many of those fragments were drawn after the pixel was already nearly opaque. | Find overdraw that adds nothing visible. |
 | **Harmony Splat Stage Coverage** | Which splat stage drew each pixel. | Understand **Integrated** composition and the translucency split. |
@@ -149,7 +149,7 @@ Set any of them back to 0 to stop the logging.
 | Bright or dark fringe around meshes in front of the splat | **Harmony Scene Coverage Mask** view, then **Mask Expansion (px)** and **Feather Radius (px)**. |
 | A mesh on splat ground looks sunk or has smeared feet | **Depth Offset** on the Harmony component. See [Placing splats](03_PlacingSplats.md#depth-offset). |
 | Splats in front of a window are drawn behind the glass | The glass must write Custom Depth. See [Translucency in front of splats](04_RenderingSettings.md#translucency-in-front-of-splats). |
-| Depth of field blurs splats wrongly | **Write Depth To Scene** on the component, **Depth Write Coverage Threshold** in settings, and the **Harmony Scene Depth (opaque + splats)** view. |
+| Depth of field blurs splats wrongly | **Depth Write** on the component (it must be **Average**), **Depth Write Coverage Threshold** in settings, and the **Harmony Scene Depth (opaque + splats)** view. |
 | Slow when the camera moves, fast when still | Normal: a still view is cached. Lower **Splat Resolution** or enable **Dynamic Splat Resolution**. |
 | Hitch when a splat first appears or a volume is toggled | Splat data is being uploaded to the GPU. `r.Harmony.Profile.Uploads 1` logs how long it takes. |
 | Lit meshes do not match the splat's brightness | **Lighting Status** on the Harmony Lighting component. See [Lighting and shadows](10_LightingAndShadows.md). |
